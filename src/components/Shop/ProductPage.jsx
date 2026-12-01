@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import Icon from '../Icon'
 import { shopProducts } from '../../data/shop'
+import { features } from '../../data/store'
 import { collectionHref, productHref } from '../../navigation'
 import './ProductPage.css'
 
@@ -12,7 +13,11 @@ const REVIEWS = [
   { name: 'Daniel Kurnia', date: '02 Sep 2024', stars: 4, text: '“Great design and fast shipping. Runs a bit narrow though — consider going half a size up.”' },
 ]
 const CART = 'M3 4h2l2.5 11h10L20 8H7M9 19a1.5 1.5 0 100 .01M17 19a1.5 1.5 0 100 .01'
-const transparentPixel = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7'
+const perks = [
+  { label: 'Free Shipping', icon: features[0].icon },
+  { label: '100% Original', icon: features[2].icon },
+  { label: 'Easy Returns', icon: features[1].icon },
+]
 
 const comma = (n) => n.toFixed(1).replace('.', ',')
 
@@ -47,101 +52,116 @@ export default function ProductPage({ product: p, onNavigate, onAddToCart, liked
   return (
     <main className="pdp-page" aria-labelledby="product-title">
       <nav className="pdp-nav" aria-label="Shop navigation">
-        <a className="pdp-back" href={collectionHref} onClick={onNavigate}>← Back to Shop</a>
+        <div className="pdp-shell">
+          <a className="pdp-back" href={collectionHref} onClick={onNavigate}>← Back to Shop</a>
+        </div>
       </nav>
 
       <section className="pdp-top" aria-labelledby="product-title">
-        <picture className="pdp-art" aria-hidden="true">
-          <source media="(min-width: 841px)" srcSet="/assets/pdp1.webp" />
-          <img src={transparentPixel} width={1536} height={1024} fetchPriority="high" alt="" />
-        </picture>
-        <p className="pdp-caption pdp-eyebrow">Classic look, everyday fit.</p>
-        <div className="ov-photo"><img src={p.img} fetchPriority="high" alt={`${p.brand} ${p.model}`} /></div>
-        <div className="ov-buy">
-          <span className="ov-pill">{p.cat} sneakers</span>
-          <h1 id="product-title" tabIndex={-1}>{p.model}</h1>
-          <small className="ov-brand"><span>★★★★★</span> ({p.reviews})</small>
-          <div className="ov-price">${p.price}</div>
-          <p className="ov-desc">Timeless design with premium materials and all-day comfort. Built for everyday wear with durable construction and classic style that never goes out of fashion.</p>
-          <div className="ov-sizerow"><b>Size</b><span className="ov-guide">✎ Size Guide</span></div>
-          <div className="ov-sizes" role="group" aria-label="Shoe size">
-            {SIZES.map((s) => (
-              <button type="button" key={s} className={size === s ? 'on' : ''} aria-pressed={size === s}
-                onClick={() => { setSize(s); setAdded(false) }}>{s}</button>
-            ))}
+        <div className="pdp-shell pdp-hero">
+          <div className="pdp-visual">
+            <p className="pdp-eyebrow">Classic look, everyday fit.</p>
+            <div className="ov-photo">
+              <span className="pdp-spark pdp-spark-top" aria-hidden="true" />
+              <img src={p.img} fetchPriority="high" alt={`${p.brand} ${p.model}`} />
+              <span className="pdp-spark pdp-spark-bottom" aria-hidden="true" />
+            </div>
           </div>
-          <button type="button" className="ov-cart" disabled={!size} onClick={addToCart}>
-            {added ? 'Added to Cart ✓' : size ? <>Add to Cart <Icon><path d={CART} /></Icon></> : 'Select a size'}
-          </button>
+
+          <div className="pdp-details">
+            <div className="ov-buy">
+              <span className="ov-pill">{p.cat} sneakers</span>
+              <h1 id="product-title" tabIndex={-1}>{p.model}</h1>
+              <p className="ov-brand" aria-label={`${p.rating} out of 5, ${p.reviews} reviews`}>
+                <span aria-hidden="true">★★★★★</span> ({p.reviews})
+              </p>
+              <p className="ov-price">${p.price}</p>
+              <p className="ov-desc">Timeless design with premium materials and all-day comfort. Built for everyday wear with durable construction and classic style that never goes out of fashion.</p>
+              <div className="ov-sizerow"><b>Size</b><span className="ov-guide">✎ Size Guide</span></div>
+              <div className="ov-sizes" role="group" aria-label="Shoe size">
+                {SIZES.map((s) => (
+                  <button type="button" key={s} className={size === s ? 'on' : ''} aria-pressed={size === s}
+                    onClick={() => { setSize(s); setAdded(false) }}>{s}</button>
+                ))}
+              </div>
+              <button type="button" className="ov-cart" disabled={!size} onClick={addToCart}>
+                {added ? 'Added to Cart ✓' : size ? <>Add to Cart <Icon d={CART} /></> : 'Select a size'}
+              </button>
+            </div>
+            <ul className="pdp-perks" aria-label="Store benefits">
+              {perks.map(({ label, icon }) => <li key={label}><Icon d={icon} /><span>{label}</span></li>)}
+            </ul>
+          </div>
         </div>
-        <ul className="pdp-caption pdp-perks" aria-label="Store benefits">
-          <li>Free Shipping</li><li>100% Original</li><li>Easy Returns</li>
-        </ul>
       </section>
 
-      <section className="pdp-frame2" aria-labelledby="pdp-reviews-title">
-        <picture className="pdp-art" aria-hidden="true">
-          <source media="(min-width: 841px)" srcSet="/assets/pdp2.webp" />
-          <img src={transparentPixel} width={1536} height={1024} loading="lazy" decoding="async" alt="" />
-        </picture>
-        <h2 id="pdp-reviews-title" className="pdp-caption pdp-section-title">Rating <span>&amp;</span> Reviews</h2>
-        <div className="ov-rate">
-          <div>
-            <div className="ov-bignum">{comma(p.rating)}<small>/5</small></div>
-            <div className="ov-count">({p.reviews} New Reviews)</div>
-          </div>
-          <div className="ov-bars">
-            {bars.map((b) => (
-              <div className="ov-barow" key={b.s}>
-                <span className="ov-star">★</span><span>{b.s}</span>
-                <span className="ov-bar"><i style={{ width: `${(b.c / bars[0].c) * 100}%` }} /></span>
-                <span>{b.c}</span>
+      <section className="pdp-frame2" aria-label="Reviews and recommendations">
+        <div className="pdp-shell pdp-lower">
+          <div className="pdp-reviews-grid">
+            <section className="pdp-score" aria-labelledby="pdp-reviews-title">
+              <h2 id="pdp-reviews-title" className="pdp-section-title">Rating <span>&amp;</span> Reviews</h2>
+              <div className="ov-rate">
+                <div>
+                  <div className="ov-bignum">{comma(p.rating)}<small>/5</small></div>
+                  <div className="ov-count">({p.reviews} New Reviews)</div>
+                </div>
+                <div className="ov-bars">
+                  {bars.map((b) => (
+                    <div className="ov-barow" key={b.s}>
+                      <span className="ov-star" aria-hidden="true">★</span><span>{b.s}</span>
+                      <span className="ov-bar"><i style={{ width: `${(b.c / bars[0].c) * 100}%` }} /></span>
+                      <span>{b.c}</span>
+                    </div>
+                  ))}
+                </div>
               </div>
-            ))}
-          </div>
-        </div>
+            </section>
 
-        <div className="ov-say" aria-live="polite">
-          <h3 className="pdp-caption pdp-review-title">What they say</h3>
-          <div className="ov-sayhead">
-            <span className="ov-ava">{r.name.split(' ').map((w) => w[0]).join('')}</span>
-            <span className="ov-who"><b>{r.name}</b><span className="ov-rstars">{'★'.repeat(r.stars)}{'☆'.repeat(5 - r.stars)}</span></span>
-            <span className="ov-date">{r.date}</span>
-          </div>
-          <p className="ov-quote">{r.text}</p>
-          <div className="ov-dots">{REVIEWS.map((_, i) => <i key={i} className={i === ri % REVIEWS.length ? 'on' : ''} />)}</div>
-        </div>
-        <div className="ov-review-nav">
-          <button type="button" className="ov-rnav prev" aria-label="Previous review" onClick={() => setRi((ri + REVIEWS.length - 1) % REVIEWS.length)}>‹</button>
-          <button type="button" className="ov-rnav next" aria-label="Next review" onClick={() => setRi((ri + 1) % REVIEWS.length)}>›</button>
-        </div>
-
-        <section className="ov-related" aria-labelledby="pdp-related-title">
-          <h2 id="pdp-related-title" className="pdp-caption pdp-section-title">You might <span>also</span> like</h2>
-          <a className="ov-viewall" href={collectionHref} onClick={onNavigate} aria-label="View all products">
-            <span className="pdp-caption">View All →</span>
-          </a>
-          <div className="ov-cards">
-            {cards.map((c, i) => (
-              <div key={c.model} className="ov-card">
-                <a href={productHref(c)} onClick={onNavigate}>
-                  <img src={c.img} alt="" loading="lazy" decoding="async" />
-                  <b className="ov-nm">{c.brand} {c.model}</b>
-                  <span className="ov-st">★★★★★ <em>{c.rating}/5</em></span>
-                  <span className="ov-pr">${c.price}
-                    {i % 2 === 0 && <><span className="ov-old">${Math.round(c.price * 1.25)}</span><span className="ov-off">{i === 0 ? '-20%' : '-18%'}</span></>}
-                  </span>
-                </a>
-                <button type="button" aria-label={`Wishlist ${c.brand} ${c.model}`} aria-pressed={Boolean(liked[c.img])}
-                  className={liked[c.img] ? 'ov-heart on' : 'ov-heart'} onClick={() => onWish(c.img)}>{liked[c.img] ? '♥' : '♡'}</button>
+            <section className="ov-say" aria-labelledby="pdp-review-title">
+              <h2 id="pdp-review-title" className="pdp-section-title pdp-review-title">What they <span>say?</span></h2>
+              <div className="ov-review-content" aria-live="polite">
+                <div className="ov-sayhead">
+                  <span className="ov-ava" aria-hidden="true">{r.name.split(' ').map((w) => w[0]).join('')}</span>
+                  <span className="ov-who"><b>{r.name}</b><span className="ov-rstars" aria-label={`${r.stars} out of 5 stars`}>{'★'.repeat(r.stars)}{'☆'.repeat(5 - r.stars)}</span></span>
+                  <span className="ov-date">{r.date}</span>
+                </div>
+                <p className="ov-quote">{r.text}</p>
               </div>
-            ))}
+              <div className="ov-review-nav">
+                <button type="button" className="ov-rnav prev" aria-label="Previous review" onClick={() => setRi((ri + REVIEWS.length - 1) % REVIEWS.length)}>‹</button>
+                <div className="ov-dots" aria-hidden="true">{REVIEWS.map((_, i) => <i key={i} className={i === ri % REVIEWS.length ? 'on' : ''} />)}</div>
+                <button type="button" className="ov-rnav next" aria-label="Next review" onClick={() => setRi((ri + 1) % REVIEWS.length)}>›</button>
+              </div>
+            </section>
           </div>
-          <div className="ov-related-nav">
-            <button type="button" className="ov-cnav prev" aria-label="Previous products" onClick={() => setStart((start + others.length - 1) % others.length)}>‹</button>
-            <button type="button" className="ov-cnav next" aria-label="Next products" onClick={() => setStart((start + 1) % others.length)}>›</button>
-          </div>
-        </section>
+
+          <section className="ov-related" aria-labelledby="pdp-related-title">
+            <header className="pdp-related-head">
+              <h2 id="pdp-related-title" className="pdp-section-title">You might <span>also</span> like</h2>
+              <a className="ov-viewall" href={collectionHref} onClick={onNavigate} aria-label="View all products">View All →</a>
+            </header>
+            <div className="ov-cards">
+              {cards.map((c, i) => (
+                <div key={c.model} className="ov-card">
+                  <a href={productHref(c)} onClick={onNavigate}>
+                    <img src={c.img} alt="" loading="lazy" decoding="async" />
+                    <b className="ov-nm">{c.brand} {c.model}</b>
+                    <span className="ov-st">★★★★★ <em>{c.rating}/5</em></span>
+                    <span className="ov-pr">${c.price}
+                      {i % 2 === 0 && <><span className="ov-old">${Math.round(c.price * 1.25)}</span><span className="ov-off">{i === 0 ? '-20%' : '-18%'}</span></>}
+                    </span>
+                  </a>
+                  <button type="button" aria-label={`Wishlist ${c.brand} ${c.model}`} aria-pressed={Boolean(liked[c.img])}
+                    className={liked[c.img] ? 'ov-heart on' : 'ov-heart'} onClick={() => onWish(c.img)}>{liked[c.img] ? '♥' : '♡'}</button>
+                </div>
+              ))}
+            </div>
+            <div className="ov-related-nav">
+              <button type="button" className="ov-cnav prev" aria-label="Previous products" onClick={() => setStart((start + others.length - 1) % others.length)}>‹</button>
+              <button type="button" className="ov-cnav next" aria-label="Next products" onClick={() => setStart((start + 1) % others.length)}>›</button>
+            </div>
+          </section>
+        </div>
       </section>
     </main>
   )
