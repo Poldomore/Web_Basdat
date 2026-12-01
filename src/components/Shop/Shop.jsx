@@ -29,10 +29,18 @@ export default function Shop({ onAddToCart }) {
 
   return (
     <>
-      <div className="shop-banner">
-        <img src="/assets/shop-all-banner.webp" alt="Shop All — Sneakers for every style" />
-      </div>
-      <main className="wrap">
+      <a className="shop-banner" href="#shop-collection" aria-label="Explore Collection">
+        <img
+          src="/assets/shop-all-collection.webp"
+          srcSet="/assets/shop-all-collection-840.webp 840w, /assets/shop-all-collection-1440.webp 1440w, /assets/shop-all-collection.webp 2172w"
+          sizes="100vw"
+          width="2172"
+          height="724"
+          fetchPriority="high"
+          alt="Shop All. Sneakers for every style."
+        />
+      </a>
+      <main id="shop-collection" className="wrap" tabIndex={-1}>
         <div className="shop-head">
           <div>
             <h1>All Sneakers</h1>
