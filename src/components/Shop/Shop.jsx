@@ -30,7 +30,7 @@ export default function Shop() {
   return (
     <>
       <div className="shop-banner">
-        <img src="/assets/shop-all-banner.png" alt="Shop All — Sneakers for every style" />
+        <img src="/assets/shop-all-banner.webp" alt="Shop All — Sneakers for every style" />
       </div>
       <main className="wrap">
         <div className="shop-head">
@@ -52,7 +52,7 @@ export default function Shop() {
           {visible.map((p) => (
             <div key={p.model} className="product">
               <div className="pimg pimg-click" onClick={() => open(p)}>
-                <img src={p.img} alt={`${p.brand} ${p.model}`} loading="lazy" />
+                <img src={p.img} alt={`${p.brand} ${p.model}`} loading="lazy" decoding="async" />
                 <button aria-label="wishlist" className={liked[p.img] ? 'heart on' : 'heart'} onClick={(e) => { e.stopPropagation(); toggle(p.img) }}>
                   <Icon><path d="M12 20s-7-4.5-7-10a4 4 0 017-2.5A4 4 0 0119 10c0 5.5-7 10-7 10z" /></Icon>
                 </button>

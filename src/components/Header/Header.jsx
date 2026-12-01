@@ -7,7 +7,7 @@ export default function Header({ active = 'Home', onNav = () => {} }) {
     <>
       <div className="topbar">&nbsp; Free shipping on all orders over $100 &nbsp;|&nbsp; Easy 30-day returns</div>
       <header className="nav">
-        <a className="logo" href="#"><img src="/assets/logo.png" alt="Last Surprise" /></a>
+        <a className="logo" href="#"><img src="/assets/logo.webp" width={480} height={160} alt="Last Surprise" /></a>
         <nav className="links">
           {navLinks.map((l) => (
             <a key={l} href="#" onClick={(e) => { e.preventDefault(); onNav(l) }} className={l === active ? 'active' : l === 'Sale' ? 'sale' : ''}>{l}</a>

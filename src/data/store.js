@@ -1,36 +1,36 @@
 export const navLinks = ['Home', 'Shop', 'Men', 'Women', 'Kids', 'Brands', 'Sale']
 
 export const heroSlides = [
-  { img: '/assets/hero-banner.png', alt: 'Steal the spotlight', card: 'Air Jordan 1' },
-  { img: '/assets/hero-banner2.png', alt: 'Unmask your style', card: 'New Balance' },
-  { img: '/assets/hero-banner3.png', alt: 'Steal the deal', card: 'Asics' },
+  { img: '/assets/hero-banner.webp', alt: 'Steal the spotlight', card: 'Air Jordan 1' },
+  { img: '/assets/hero-banner2.webp', alt: 'Unmask your style', card: 'New Balance' },
+  { img: '/assets/hero-banner3.webp', alt: 'Steal the deal', card: 'Asics' },
 ]
 
 export const brands = [
-  { name: 'Nike', img: '/assets/brands/logo_nike.png' },
-  { name: 'Adidas', img: '/assets/brands/logo_adidas.png' },
-  { name: 'New Balance', img: '/assets/brands/logo_nb.png' },
-  { name: 'Puma', img: '/assets/brands/logo_puma.png' },
-  { name: 'Converse', img: '/assets/brands/logo_converse.png' },
-  { name: 'Vans', img: '/assets/brands/logo_vans.png' },
+  { name: 'Nike', img: '/assets/brands/logo_nike.webp' },
+  { name: 'Adidas', img: '/assets/brands/logo_adidas.webp' },
+  { name: 'New Balance', img: '/assets/brands/logo_nb.webp' },
+  { name: 'Puma', img: '/assets/brands/logo_puma.webp' },
+  { name: 'Converse', img: '/assets/brands/logo_converse.webp' },
+  { name: 'Vans', img: '/assets/brands/logo_vans.webp' },
 ]
 
 export const categories = [
-  { name: 'Running', img: '/assets/shoes/running-bw.png' },
-  { name: 'Lifestyle', img: '/assets/shoes/lifestyle-stripes.png' },
-  { name: 'Basketball', img: '/assets/shoes/basketball-sabrina.png' },
-  { name: 'Training', img: '/assets/shoes/training-black.png' },
-  { name: 'Sneakers', img: '/assets/shoes/nb530-gray.png' },
-  { name: 'Slides', img: '/assets/shoes/slide-beige.png' },
-  { name: 'Boots', img: '/assets/shoes/boot-tan.png' },
+  { name: 'Running', img: '/assets/shoes/running-bw.webp' },
+  { name: 'Lifestyle', img: '/assets/shoes/lifestyle-stripes.webp' },
+  { name: 'Basketball', img: '/assets/shoes/basketball-sabrina.webp' },
+  { name: 'Training', img: '/assets/shoes/training-black.webp' },
+  { name: 'Sneakers', img: '/assets/shoes/nb530-gray.webp' },
+  { name: 'Slides', img: '/assets/shoes/slide-beige.webp' },
+  { name: 'Boots', img: '/assets/shoes/boot-tan.webp' },
 ]
 
 export const bestSellers = [
-  { name: "Nike Air Force 1 '07", cat: "Men's Shoes", price: '$115.00', rating: '4.8 (2.4k)', img: '/assets/shoes/af1-white.png' },
-  { name: 'adidas Samba OG', cat: 'Unisex Shoes', price: '$100.00', rating: '4.7 (1.8k)', img: '/assets/shoes/samba-cream.png' },
-  { name: 'New Balance 530', cat: 'Unisex Shoes', price: '$120.00', rating: '4.6 (1.2k)', img: '/assets/shoes/nb530-gray.png' },
-  { name: 'Jordan 1 Retro High OG', cat: "Men's Shoes", price: '$180.00', rating: '4.9 (3.1k)', img: '/assets/shoes/basketball-sabrina.png' },
-  { name: 'Vans Old Skool', cat: 'Unisex Shoes', price: '$70.00', rating: '4.7 (893)', img: '/assets/shoes/skate-bw.png' },
+  { name: "Nike Air Force 1 '07", cat: "Men's Shoes", price: '$115.00', rating: '4.8 (2.4k)', img: '/assets/shoes/af1-white.webp' },
+  { name: 'adidas Samba OG', cat: 'Unisex Shoes', price: '$100.00', rating: '4.7 (1.8k)', img: '/assets/shoes/samba-cream.webp' },
+  { name: 'New Balance 530', cat: 'Unisex Shoes', price: '$120.00', rating: '4.6 (1.2k)', img: '/assets/shoes/nb530-gray.webp' },
+  { name: 'Jordan 1 Retro High OG', cat: "Men's Shoes", price: '$180.00', rating: '4.9 (3.1k)', img: '/assets/shoes/basketball-sabrina.webp' },
+  { name: 'Vans Old Skool', cat: 'Unisex Shoes', price: '$70.00', rating: '4.7 (893)', img: '/assets/shoes/skate-bw.webp' },
 ]
 
 export const features = [

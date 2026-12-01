@@ -9,7 +9,7 @@ export default function CategorySection() {
       <div className="cat-grid">
         {categories.map((c) => (
           <a key={c.name} className="cat" href="#">
-            <img src={c.img} alt={c.name} loading="lazy" />
+            <img src={c.img} alt={c.name} loading="lazy" decoding="async" />
             <span>{c.name}</span>
           </a>
         ))}

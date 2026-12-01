@@ -15,7 +15,7 @@ export default function BestSellers() {
         {bestSellers.map((p, i) => (
           <div key={p.name} className="product">
             <div className="pimg">
-              <img src={p.img} alt={p.name} loading="lazy" />
+              <img src={p.img} alt={p.name} loading="lazy" decoding="async" />
               <button aria-label="wishlist" className={liked[i] ? 'heart on' : 'heart'} onClick={() => toggle(i)}>
                 <Icon><path d="M12 20s-7-4.5-7-10a4 4 0 017-2.5A4 4 0 0119 10c0 5.5-7 10-7 10z" /></Icon>
               </button>

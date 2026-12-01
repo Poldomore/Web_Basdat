@@ -30,7 +30,12 @@ export default function Hero() {
         <div className="hero-track" style={{ transform: `translateX(-${i * 100}%)`, transition: anim ? undefined : 'none' }} onTransitionEnd={snap}>
           {[...heroSlides, heroSlides[0]].map((s, n) => (
             <div key={n} className="hero-slide">
-              <img src={s.img} alt={s.alt} />
+              <img
+                src={s.img}
+                alt={s.alt}
+                loading={n === 0 || n === i ? 'eager' : 'lazy'}
+                fetchPriority={n === 0 ? 'high' : n === i ? 'auto' : 'low'}
+              />
             </div>
           ))}
         </div>

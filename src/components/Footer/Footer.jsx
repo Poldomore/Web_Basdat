@@ -6,7 +6,7 @@ export default function Footer() {
     <footer>
       <div className="fgrid">
         <div>
-          <img className="flogo" src="/assets/logo.png" alt="Last Surprise" />
+          <img className="flogo" src="/assets/logo.webp" loading="lazy" decoding="async" alt="Last Surprise" />
           <p>More than shoes.<br />A step ahead of the ordinary.</p>
         </div>
         {footerCols.map((c) => (

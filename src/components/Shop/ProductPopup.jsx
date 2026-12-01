@@ -49,7 +49,7 @@ export default function ProductPopup({ product: p, onClose, onSelect }) {
 
         {/* ATAS: pdp1 + hero produk */}
         <section className="pdp-top">
-          <img src="/assets/pdp1.png" alt="" aria-hidden="true" />
+          <img src="/assets/pdp1.webp" width={1536} height={1024} alt="" aria-hidden="true" />
           <div className="ov-photo"><img src={p.img} alt={`${p.brand} ${p.model}`} /></div>
           <div className="ov-buy">
             <span className="ov-pill">{p.cat} sneakers</span>
@@ -71,7 +71,7 @@ export default function ProductPopup({ product: p, onClose, onSelect }) {
 
         {/* BAWAH: pdp2 + rating & rekomendasi */}
         <section className="pdp-frame2">
-          <img src="/assets/pdp2.png" alt="" aria-hidden="true" />
+          <img src="/assets/pdp2.webp" width={1536} height={1024} loading="lazy" decoding="async" alt="" aria-hidden="true" />
           <div className="ov-rate">
             <div>
               <div className="ov-bignum">{comma(p.rating)}<small>/5</small></div>
@@ -103,7 +103,7 @@ export default function ProductPopup({ product: p, onClose, onSelect }) {
           <div className="ov-cards">
             {cards.map((c, i) => (
               <div key={c.model} className="ov-card" onClick={() => onSelect(c)}>
-                <img src={c.img} alt={`${c.brand} ${c.model}`} loading="lazy" />
+                <img src={c.img} alt={`${c.brand} ${c.model}`} loading="lazy" decoding="async" />
                 <button aria-label="wishlist" className={liked[c.img] ? 'ov-heart on' : 'ov-heart'} onClick={(e) => { e.stopPropagation(); setLiked((m) => ({ ...m, [c.img]: !m[c.img] })) }}>{liked[c.img] ? '♥' : '♡'}</button>
                 <b className="ov-nm">{c.brand} {c.model}</b>
                 <span className="ov-st">★★★★★ <em>{c.rating}/5</em></span>

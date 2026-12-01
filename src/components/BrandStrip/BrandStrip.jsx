@@ -6,7 +6,7 @@ export default function BrandStrip() {
     <section className="strip">
       <b>TOP BRANDS</b>
       <div className="strip-logos">
-        {brands.map((b) => <img key={b.name} src={b.img} alt={b.name} />)}
+        {brands.map((b) => <img key={b.name} src={b.img} alt={b.name} loading="lazy" decoding="async" />)}
       </div>
       <a className="view" href="#">View all <span>→</span></a>
     </section>
