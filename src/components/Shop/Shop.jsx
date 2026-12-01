@@ -6,6 +6,13 @@ import '../BestSellers/BestSellers.css'
 import './Shop.css'
 
 const PAGE_SIZE = 16
+const bannerImage = {
+  src: '/assets/shop-all-collection.webp',
+  srcSet: '/assets/shop-all-collection-840.webp 840w, /assets/shop-all-collection-1440.webp 1440w, /assets/shop-all-collection.webp 2172w',
+  sizes: '100vw',
+  width: 2172,
+  height: 724,
+}
 
 export default function Shop({ onAddToCart }) {
   const [sort, setSort] = useState('featured')
@@ -29,17 +36,14 @@ export default function Shop({ onAddToCart }) {
 
   return (
     <>
-      <a className="shop-banner" href="#shop-collection" aria-label="Explore Collection">
-        <img
-          src="/assets/shop-all-collection.webp"
-          srcSet="/assets/shop-all-collection-840.webp 840w, /assets/shop-all-collection-1440.webp 1440w, /assets/shop-all-collection.webp 2172w"
-          sizes="100vw"
-          width="2172"
-          height="724"
-          fetchPriority="high"
-          alt="Shop All. Sneakers for every style."
-        />
-      </a>
+      <div className="shop-banner">
+        <img {...bannerImage} fetchPriority="high" alt="Shop All. Sneakers for every style." />
+        <a className="shop-banner-action" href="#shop-collection" aria-label="Explore Collection">
+          <span className="shop-banner-sticker" aria-hidden="true">
+            <span className="shop-banner-cutout"><img {...bannerImage} alt="" /></span>
+          </span>
+        </a>
+      </div>
       <main id="shop-collection" className="wrap" tabIndex={-1}>
         <div className="shop-head">
           <div>

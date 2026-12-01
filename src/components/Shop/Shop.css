@@ -1,6 +1,59 @@
-.shop-banner{display:block}
-.shop-banner img{width:100%;height:auto;display:block}
-.shop-banner:focus-visible{outline:3px solid #fff;outline-offset:-6px;box-shadow:0 0 0 3px #171717 inset}
+.shop-banner {
+  /* Bounds of the printed button in the 2172×724 artwork. */
+  --art-width: 2172;
+  --art-height: 724;
+  --action-x: 492;
+  --action-y: 514;
+  --action-width: 626;
+  --action-height: 166;
+  position: relative;
+}
+
+.shop-banner > img { display: block; width: 100%; height: auto; }
+
+.shop-banner-action {
+  position: absolute;
+  z-index: 1;
+  left: calc(100% * var(--action-x) / var(--art-width));
+  top: calc(100% * var(--action-y) / var(--art-height));
+  width: calc(100% * var(--action-width) / var(--art-width));
+  height: calc(100% * var(--action-height) / var(--art-height));
+  cursor: pointer;
+}
+
+.shop-banner-sticker, .shop-banner-cutout { position: absolute; inset: 0; pointer-events: none; }
+
+.shop-banner-sticker {
+  opacity: 0;
+  filter: drop-shadow(0 4px 4px #000b) brightness(1.12);
+}
+
+.shop-banner-cutout {
+  clip-path: polygon(9% 33%, 93% 1%, 100% 28%, 94% 64%, 0 100%, 6% 61%);
+}
+
+.shop-banner-cutout img {
+  position: absolute;
+  left: calc(-100% * var(--action-x) / var(--action-width));
+  top: calc(-100% * var(--action-y) / var(--action-height));
+  width: calc(100% * var(--art-width) / var(--action-width));
+  max-width: none;
+  height: auto;
+}
+
+.shop-banner-action:is(:hover, :focus-visible) .shop-banner-sticker { opacity: 1; }
+.shop-banner-action:focus-visible { outline: 2px solid #fff; outline-offset: 3px; box-shadow: 0 0 0 3px #171717; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .shop-banner-sticker { transition: transform 170ms ease-out, opacity 130ms ease-out; }
+  .shop-banner-action:is(:hover, :focus-visible) .shop-banner-sticker { transform: translateY(-3px) scale(1.08); }
+  .shop-banner-action:active .shop-banner-sticker { transform: scale(1.02); }
+}
+
+@media (pointer: coarse) {
+  .shop-banner-action::before { position: absolute; inset: -10px -6px; content: ''; }
+}
+
 #shop-collection{scroll-margin-top:6rem}
 .shop-head{display:flex;justify-content:space-between;align-items:flex-start;margin:4px 0 16px}
 .shop-head h1{font-size:22px;margin:0}
