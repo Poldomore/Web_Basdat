@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import Icon from '../Icon'
 import { shopProducts } from '../../data/shop'
-import ProductPopup from './ProductPopup'
+import { productHref } from '../../navigation'
 import '../BestSellers/BestSellers.css'
 import './Shop.css'
 
@@ -14,14 +14,9 @@ const bannerImage = {
   height: 724,
 }
 
-export default function Shop({ onAddToCart }) {
+export default function Shop({ hidden, onNavigate, liked, onWish }) {
   const [sort, setSort] = useState('featured')
-  const [liked, setLiked] = useState({})
   const [page, setPage] = useState(1)
-  const [selected, setSelected] = useState(null)
-  const toggle = (img) => setLiked((p) => ({ ...p, [img]: !p[img] }))
-  const open = (p) => setSelected(p)
-  const close = () => setSelected(null)
 
   const sorted = useMemo(() => {
     const arr = [...shopProducts]
@@ -35,12 +30,12 @@ export default function Shop({ onAddToCart }) {
   const visible = sorted.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE)
 
   return (
-    <>
+    <div hidden={hidden}>
       <div className="shop-banner">
-        <img {...bannerImage} fetchPriority="high" alt="Shop All. Sneakers for every style." />
+        <img {...bannerImage} loading={hidden ? 'lazy' : undefined} fetchPriority="high" alt="Shop All. Sneakers for every style." />
         <a className="shop-banner-action" href="#shop-collection" aria-label="Explore Collection">
           <span className="shop-banner-sticker" aria-hidden="true">
-            <span className="shop-banner-cutout"><img {...bannerImage} alt="" /></span>
+            <span className="shop-banner-cutout"><img {...bannerImage} loading={hidden ? 'lazy' : undefined} alt="" /></span>
           </span>
         </a>
       </div>
@@ -63,9 +58,12 @@ export default function Shop({ onAddToCart }) {
         <div className="shop-grid">
           {visible.map((p) => (
             <div key={p.model} className="product">
-              <div className="pimg pimg-click" onClick={() => open(p)}>
-                <img src={p.img} alt={`${p.brand} ${p.model}`} loading="lazy" decoding="async" />
-                <button aria-label="wishlist" className={liked[p.img] ? 'heart on' : 'heart'} onClick={(e) => { e.stopPropagation(); toggle(p.img) }}>
+              <div className="pimg">
+                <a className="pimg-click" href={productHref(p)} onClick={onNavigate}>
+                  <img src={p.img} alt={`${p.brand} ${p.model}`} loading="lazy" decoding="async" />
+                </a>
+                <button type="button" aria-label="wishlist" aria-pressed={Boolean(liked[p.img])}
+                  className={liked[p.img] ? 'heart on' : 'heart'} onClick={() => onWish(p.img)}>
                   <Icon><path d="M12 20s-7-4.5-7-10a4 4 0 017-2.5A4 4 0 0119 10c0 5.5-7 10-7 10z" /></Icon>
                 </button>
               </div>
@@ -85,7 +83,6 @@ export default function Shop({ onAddToCart }) {
           <button disabled={page >= pages} onClick={() => setPage(page + 1)} aria-label="Next">→</button>
         </div>
       </main>
-      {selected && <ProductPopup product={selected} onClose={close} onSelect={setSelected} onAddToCart={onAddToCart} />}
-    </>
+    </div>
   )
 }

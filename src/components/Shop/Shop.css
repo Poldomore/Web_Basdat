@@ -68,7 +68,9 @@
 .pager button{min-width:36px;height:36px;border:1px solid #e2e2e2;background:#fff;border-radius:8px;cursor:pointer;font-size:14px}
 .pager button.on{background:#e31e24;border-color:#e31e24;color:#fff;font-weight:700}
 .pager button:disabled{opacity:.4;cursor:default}
-.pimg-click{cursor:pointer}
+.pimg-click{display:block;cursor:pointer}
+.pimg-click::after{position:absolute;inset:0;content:""}
+.shop-grid .heart{z-index:1}
 @media(max-width:640px){.modal-box{grid-template-columns:1fr}.modal-img{padding:20px}.modal-img img{max-height:220px}}
 @media(max-width:1000px){.shop-grid{grid-template-columns:repeat(3,1fr)}}
 @media(max-width:640px){.shop-grid{grid-template-columns:repeat(2,1fr)}.shop-head{flex-direction:column;gap:12px}}

@@ -1,16 +1,17 @@
 import Icon from '../Icon'
 import { navLinks } from '../../data/store'
+import { viewHref } from '../../navigation'
 import './Header.css'
 
-export default function Header({ active = 'Home', onNav = () => {}, onAccount, onCart, cartCount = 0 }) {
+export default function Header({ active = 'Home', onNavigate, onAccount, onCart, cartCount = 0 }) {
   return (
     <>
       <div className="topbar">&nbsp; Free shipping on all orders over $100 &nbsp;|&nbsp; Easy 30-day returns</div>
       <header className="nav">
-        <a className="logo" href="#"><img src="/assets/logo.webp" width={480} height={160} alt="Last Surprise" /></a>
+        <a className="logo" href="/" onClick={onNavigate}><img src="/assets/logo.webp" width={480} height={160} alt="Last Surprise" /></a>
         <nav className="links">
           {navLinks.map((l) => (
-            <a key={l} href="#" onClick={(e) => { e.preventDefault(); onNav(l) }} className={l === active ? 'active' : l === 'Sale' ? 'sale' : ''}>{l}</a>
+            <a key={l} href={viewHref(l)} onClick={onNavigate} className={l === active ? 'active' : l === 'Sale' ? 'sale' : ''}>{l}</a>
           ))}
         </nav>
         <div className="icons">
