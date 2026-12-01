@@ -14,7 +14,7 @@ const CART = 'M3 4h2l2.5 11h10L20 8H7M9 19a1.5 1.5 0 100 .01M17 19a1.5 1.5 0 100
 
 const comma = (n) => n.toFixed(1).replace('.', ',')
 
-export default function ProductPopup({ product: p, onClose, onSelect }) {
+export default function ProductPopup({ product: p, onClose, onSelect, onAddToCart }) {
   const [size, setSize] = useState(null)
   const [added, setAdded] = useState(false)
   const [ri, setRi] = useState(0)
@@ -63,7 +63,7 @@ export default function ProductPopup({ product: p, onClose, onSelect }) {
                 <button key={s} className={size === s ? 'on' : ''} onClick={() => { setSize(s); setAdded(false) }}>{s}</button>
               ))}
             </div>
-            <button className="ov-cart" disabled={!size} onClick={() => { setAdded(true); setTimeout(() => setAdded(false), 1500) }}>
+            <button className="ov-cart" disabled={!size} onClick={() => { onAddToCart(p, size); setAdded(true); setTimeout(() => setAdded(false), 1500) }}>
               {added ? 'Added to Cart ✓' : size ? <>Add to Cart <Icon><path d={CART} /></Icon></> : 'Select a size'}
             </button>
           </div>

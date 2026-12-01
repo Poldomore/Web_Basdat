@@ -7,7 +7,7 @@ import './Shop.css'
 
 const PAGE_SIZE = 16
 
-export default function Shop() {
+export default function Shop({ onAddToCart }) {
   const [sort, setSort] = useState('featured')
   const [liked, setLiked] = useState({})
   const [page, setPage] = useState(1)
@@ -73,7 +73,7 @@ export default function Shop() {
           <button disabled={page >= pages} onClick={() => setPage(page + 1)} aria-label="Next">→</button>
         </div>
       </main>
-      {selected && <ProductPopup product={selected} onClose={close} onSelect={setSelected} />}
+      {selected && <ProductPopup product={selected} onClose={close} onSelect={setSelected} onAddToCart={onAddToCart} />}
     </>
   )
 }
