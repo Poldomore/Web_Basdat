@@ -92,9 +92,9 @@ export default function App() {
           </main>
         </>
       ) : (
-        <Shop hidden={Boolean(product)} onNavigate={navigate} liked={liked} onWish={toggleWish} />
+        <Shop key={tab} tab={tab} hidden={Boolean(product)} onNavigate={navigate} liked={liked} onWish={toggleWish} />
       )}
-      {product && <ProductPage key={product.model} product={product} onNavigate={navigate}
+      {product && <ProductPage key={product.model} product={product} tab={tab} onNavigate={navigate}
         onAddToCart={addToCart} liked={liked} onWish={toggleWish} />}
       <Footer />
       <Suspense fallback={null}>

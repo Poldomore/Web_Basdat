@@ -9,9 +9,9 @@ export default function Header({ active = 'Home', onNavigate, onAccount, onCart,
       <div className="topbar">&nbsp; Free shipping on all orders over $100 &nbsp;|&nbsp; Easy 30-day returns</div>
       <header className="nav">
         <a className="logo" href="/" onClick={onNavigate}><img src="/assets/logo.webp" width={480} height={160} alt="Last Surprise" /></a>
-        <nav className="links">
+        <nav className="links" aria-label="Store navigation">
           {navLinks.map((l) => (
-            <a key={l} href={viewHref(l)} onClick={onNavigate} className={l === active ? 'active' : l === 'Sale' ? 'sale' : ''}>{l}</a>
+            <a key={l} href={viewHref(l)} onClick={onNavigate} aria-current={l === active ? 'page' : undefined} className={l === active ? 'active' : l === 'Sale' ? 'sale' : ''}>{l}</a>
           ))}
         </nav>
         <div className="icons">

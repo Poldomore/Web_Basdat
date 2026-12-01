@@ -280,7 +280,7 @@
 .pdp-perks svg { width: clamp(19px, 2.4vw, 34px); height: auto; }
 
 .pdp-frame2 {
-  scroll-margin-top: 88px;
+  scroll-margin-top: var(--store-nav-clearance);
   background: var(--pdp-halftone),
     linear-gradient(155deg, #ad0815 0 14%, #100b0d 14% 24%, #f10d1b 24% 42%, #160e12 42% 59%, #a40a18 59% 73%, #0e0a0d 73%);
 }
@@ -318,6 +318,8 @@
 }
 
 .pdp-section-title span { display: inline-block; padding: .05em .22em; background: #d30f1c; }
+.pdp-score:only-child { grid-column: 1 / -1; }
+.ov-review-empty { margin: 0; }
 .pdp-review-title { margin-left: auto; transform: rotate(2deg) skewX(-4deg); }
 
 .ov-rate {
@@ -434,6 +436,7 @@
   .ov-related { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; column-gap: 10px; }
   .pdp-related-head { grid-column: 1 / -1; }
   .ov-cards { grid-area: 2 / 2; }
+  .ov-cards:last-child { grid-column: 1 / -1; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .ov-related-nav { display: contents; }
   .ov-cnav.prev { grid-area: 2 / 1; align-self: center; }
   .ov-cnav.next { grid-area: 2 / 3; align-self: center; }

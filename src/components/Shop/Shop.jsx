@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import Icon from '../Icon'
-import { shopProducts } from '../../data/shop'
+import { belongsToCollection, collectionTitles, shopProducts } from '../../data/shop'
 import { productHref } from '../../navigation'
 import '../BestSellers/BestSellers.css'
 import './Shop.css'
@@ -14,35 +14,38 @@ const bannerImage = {
   height: 724,
 }
 
-export default function Shop({ hidden, onNavigate, liked, onWish }) {
+export default function Shop({ tab, hidden, onNavigate, liked, onWish }) {
+  const title = collectionTitles[tab]
   const [sort, setSort] = useState('featured')
   const [page, setPage] = useState(1)
 
   const sorted = useMemo(() => {
-    const arr = [...shopProducts]
+    const arr = title ? shopProducts.filter((product) => belongsToCollection(product, tab)) : [...shopProducts]
     if (sort === 'price-asc') arr.sort((a, b) => a.price - b.price)
     if (sort === 'price-desc') arr.sort((a, b) => b.price - a.price)
-    if (sort === 'rating') arr.sort((a, b) => b.rating - a.rating)
+    if (sort === 'rating') arr.sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0))
     return arr
-  }, [sort])
+  }, [sort, tab, title])
 
   const pages = Math.max(1, Math.ceil(sorted.length / PAGE_SIZE))
   const visible = sorted.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE)
 
   return (
     <div hidden={hidden}>
-      <div className="shop-banner">
-        <img {...bannerImage} loading={hidden ? 'lazy' : undefined} fetchPriority="high" alt="Shop All. Sneakers for every style." />
-        <a className="shop-banner-action" href="#shop-collection" aria-label="Explore Collection">
-          <span className="shop-banner-sticker" aria-hidden="true">
-            <span className="shop-banner-cutout"><img {...bannerImage} loading={hidden ? 'lazy' : undefined} alt="" /></span>
-          </span>
-        </a>
-      </div>
-      <main id="shop-collection" className="wrap" tabIndex={-1}>
+      {!title && (
+        <div className="shop-banner">
+          <img {...bannerImage} loading={hidden ? 'lazy' : undefined} fetchPriority="high" alt="Shop All. Sneakers for every style." />
+          <a className="shop-banner-action" href="#shop-collection" aria-label="Explore Collection">
+            <span className="shop-banner-sticker" aria-hidden="true">
+              <span className="shop-banner-cutout"><img {...bannerImage} loading={hidden ? 'lazy' : undefined} alt="" /></span>
+            </span>
+          </a>
+        </div>
+      )}
+      <main id="shop-collection" className={title ? 'wrap shop-category' : 'wrap'} tabIndex={-1}>
         <div className="shop-head">
           <div>
-            <h1>All Sneakers</h1>
+            <h1>{title ?? 'All Sneakers'}</h1>
             <small>{sorted.length} products</small>
           </div>
           <label className="sort">
@@ -59,7 +62,7 @@ export default function Shop({ hidden, onNavigate, liked, onWish }) {
           {visible.map((p) => (
             <div key={p.model} className="product">
               <div className="pimg">
-                <a className="pimg-click" href={productHref(p)} onClick={onNavigate}>
+                <a className="pimg-click" href={productHref(p, tab)} onClick={onNavigate}>
                   <img src={p.img} alt={`${p.brand} ${p.model}`} loading="lazy" decoding="async" />
                 </a>
                 <button type="button" aria-label="wishlist" aria-pressed={Boolean(liked[p.img])}
@@ -71,17 +74,19 @@ export default function Shop({ hidden, onNavigate, liked, onWish }) {
               <span>{p.model}</span>
               <small>{p.cat}</small>
               <span className="price">${p.price}</span>
-              <span className="stars">★★★★★ <em>{p.rating} ({p.reviews})</em></span>
+              {p.reviews > 0 ? <span className="stars">★★★★★ <em>{p.rating} ({p.reviews})</em></span> : <small>No reviews yet</small>}
             </div>
           ))}
         </div>
-        <div className="pager">
-          <button disabled={page <= 1} onClick={() => setPage(page - 1)} aria-label="Previous">←</button>
-          {Array.from({ length: pages }, (_, i) => (
-            <button key={i + 1} className={page === i + 1 ? 'on' : ''} onClick={() => setPage(i + 1)}>{i + 1}</button>
-          ))}
-          <button disabled={page >= pages} onClick={() => setPage(page + 1)} aria-label="Next">→</button>
-        </div>
+        {pages > 1 && (
+          <div className="pager">
+            <button disabled={page <= 1} onClick={() => setPage(page - 1)} aria-label="Previous">←</button>
+            {Array.from({ length: pages }, (_, i) => (
+              <button key={i + 1} className={page === i + 1 ? 'on' : ''} onClick={() => setPage(i + 1)}>{i + 1}</button>
+            ))}
+            <button disabled={page >= pages} onClick={() => setPage(page + 1)} aria-label="Next">→</button>
+          </div>
+        )}
       </main>
     </div>
   )
