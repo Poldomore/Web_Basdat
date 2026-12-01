@@ -16,21 +16,21 @@ export const brands = [
 ]
 
 export const categories = [
-  { name: 'Running', img: '/assets/shoes/running-bw.webp' },
-  { name: 'Lifestyle', img: '/assets/shoes/lifestyle-stripes.webp' },
-  { name: 'Basketball', img: '/assets/shoes/basketball-sabrina.webp' },
-  { name: 'Training', img: '/assets/shoes/training-black.webp' },
-  { name: 'Sneakers', img: '/assets/shoes/nb530-gray.webp' },
-  { name: 'Slides', img: '/assets/shoes/slide-beige.webp' },
-  { name: 'Boots', img: '/assets/shoes/boot-tan.webp' },
+  { name: 'Running', img: '/assets/shoes/cutouts/running-bw.webp' },
+  { name: 'Lifestyle', img: '/assets/shoes/cutouts/lifestyle-stripes.webp' },
+  { name: 'Basketball', img: '/assets/shoes/cutouts/basketball-sabrina.webp' },
+  { name: 'Training', img: '/assets/shoes/cutouts/training-black.webp' },
+  { name: 'Sneakers', img: '/assets/shoes/cutouts/nb530-gray.webp' },
+  { name: 'Slides', img: '/assets/shoes/cutouts/slide-beige.webp' },
+  { name: 'Boots', img: '/assets/shoes/cutouts/boot-tan.webp' },
 ]
 
 export const bestSellers = [
-  { name: "Nike Air Force 1 '07", cat: "Men's Shoes", price: '$115.00', rating: '4.8 (2.4k)', img: '/assets/shoes/af1-white.webp' },
-  { name: 'adidas Samba OG', cat: 'Unisex Shoes', price: '$100.00', rating: '4.7 (1.8k)', img: '/assets/shoes/samba-cream.webp' },
-  { name: 'New Balance 530', cat: 'Unisex Shoes', price: '$120.00', rating: '4.6 (1.2k)', img: '/assets/shoes/nb530-gray.webp' },
-  { name: 'Jordan 1 Retro High OG', cat: "Men's Shoes", price: '$180.00', rating: '4.9 (3.1k)', img: '/assets/shoes/basketball-sabrina.webp' },
-  { name: 'Vans Old Skool', cat: 'Unisex Shoes', price: '$70.00', rating: '4.7 (893)', img: '/assets/shoes/skate-bw.webp' },
+  { name: "Nike Air Force 1 '07", cat: "Men's Shoes", price: '$115.00', rating: '4.8 (2.4k)', img: '/assets/shoes/cutouts/af1-white.webp' },
+  { name: 'adidas Samba OG', cat: 'Unisex Shoes', price: '$100.00', rating: '4.7 (1.8k)', img: '/assets/shoes/cutouts/samba-cream.webp' },
+  { name: 'New Balance 530', cat: 'Unisex Shoes', price: '$120.00', rating: '4.6 (1.2k)', img: '/assets/shoes/cutouts/nb530-gray.webp' },
+  { name: 'Jordan 1 Retro High OG', cat: "Men's Shoes", price: '$180.00', rating: '4.9 (3.1k)', img: '/assets/shoes/cutouts/basketball-sabrina.webp' },
+  { name: 'Vans Old Skool', cat: 'Unisex Shoes', price: '$70.00', rating: '4.7 (893)', img: '/assets/shoes/cutouts/skate-bw.webp' },
 ]
 
 export const features = [

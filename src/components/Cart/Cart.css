@@ -257,7 +257,7 @@ body:has(.cart-dialog[open]) { overflow: hidden; }
   box-shadow: 0 2px 4px #13090b1a;
 }
 
-.cart-thumbnail img { width: 100%; height: 100%; object-fit: contain; mix-blend-mode: multiply; }
+.cart-thumbnail img { width: 100%; height: 100%; object-fit: contain; }
 
 .cart-quantity {
   grid-area: quantity;
