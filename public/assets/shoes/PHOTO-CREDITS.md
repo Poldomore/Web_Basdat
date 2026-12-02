@@ -1,0 +1,46 @@
+# Shoe photo credits
+
+Product photos for the Men/Women/Kids additions come from Unsplash (Unsplash License, https://unsplash.com/license) and Wikimedia Commons (CC licenses noted per file). Backgrounds were removed, images were flipped and leveled so every shoe faces right in side profile, and resized to fit the store.
+
+- men-nike-sb-portmore-ii.webp: photo by David Chavez on Unsplash, https://unsplash.com/photos/a-white-and-black-nike-shoe-on-a-white-surface--GT7jvdO9-s
+- men-new-balance-ct300.webp: photo by Jay Wennington on Unsplash, https://unsplash.com/photos/white-new-balance-sneaker-on-brown-textile-4aSf1J_vjA4
+- men-altra-lone-peak-trail.webp: "Altra trail running shoe, Lone Peak, side view.jpg" by IceCreamForEveryone, CC BY-SA 4.0, via Wikimedia Commons, https://commons.wikimedia.org/wiki/File:Altra_trail_running_shoe,_Lone_Peak,_side_view.jpg
+- men-puma-ca-pro.webp: photo by Zakaria Issaad on Unsplash, https://unsplash.com/photos/a-close-up-of-a-shoe-on-a-table-wF2jN77ecU8
+- men-nike-kyrie-7.webp: photo by USAMA AKRAM on Unsplash, https://unsplash.com/photos/black-and-white-nike-athletic-shoes-s-gYAbQToXk
+- men-puma-velocity-nitro.webp: photo by Gabre Cameron on Unsplash, https://unsplash.com/photos/black-running-shoe-with-white-sole-x-uaiiEkC-w
+- men-new-balance-247-olive.webp: photo by @felirbe on Unsplash, https://unsplash.com/photos/olive-green-sneaker-with-white-sole-6zO5VKogoZE
+- men-skechers-arch-fit-navy.webp: photo by The DK Photography on Unsplash, https://unsplash.com/photos/black-white-and-red-nike-athletic-shoe-jXrDq0wj3lg
+- men-adidas-conductor-high.webp: "Adidas Conductor High Olympics 1988 re-edition sneakers.jpg" by Kick Photo, CC BY 2.0, via Wikimedia Commons, https://commons.wikimedia.org/wiki/File:Adidas_Conductor_High_Olympics_1988_re-edition_sneakers.jpg
+- men-nike-flyknit-racer-grey.webp: photo by Brennan Burling on Unsplash, https://unsplash.com/photos/unpaired-gray-and-white-nike-flyknit-shoe--fhcpPYjf3g
+- men-converse-chuck-70-hi-black.webp: "Converse-Classic Chuck.jpg" by Converse, CC BY-SA 4.0, via Wikimedia Commons, https://commons.wikimedia.org/wiki/File:Converse-Classic_Chuck.jpg
+- men-vans-old-skool-teal-pop.webp: photo by Hitomi Bremmer on Unsplash, https://unsplash.com/photos/a-black-and-white-shoe-pnf_gpH_YtA
+- men-last-surprise-trail-runner.webp: photo by Pedro Chosco on Unsplash, https://unsplash.com/photos/a-pair-of-white-and-black-sneakers-on-a-brown-background-xqoIiT3i1Jk
+- men-last-surprise-canvas-stripe.webp: photo by Lal MAHAMMAD on Unsplash, https://unsplash.com/photos/a-gray-and-red-sneaker-with-a-white-sole-TO0qN__Zuuk
+- women-michael-kors-essex-high-top-blush.webp: "Michael Kors Essex High Top Sneaker 43F4ESFE5L Kalbsleder beige (dark khaki dk) (1) (16505456720).jpg" by SPERA.de Designerschuhe, Taschen und Accessoires from Deutschland, CC BY 2.0, via Wikimedia Commons, https://commons.wikimedia.org/wiki/File:Michael_Kors_Essex_High_Top_Sneaker_43F4ESFE5L_Kalbsleder_beige_(dark_khaki_dk)_(1)_(16505456720).jpg
+- women-nike-zoomx-vaporfly-3.webp: photo by Zoshua Colah on Unsplash, https://unsplash.com/photos/a-pair-of-nike-shoes-on-display-on-a-wall-OJHtCpxG6MA
+- women-last-surprise-star-court.webp: photo by Trendest Studio on Unsplash, https://unsplash.com/photos/white-and-black-nike-air-force-1-low-XZ3EmAIWuz0
+- women-last-surprise-flux-slip-on.webp: photo by Vadim Bogulov on Unsplash, https://unsplash.com/photos/a-pair-of-orange-and-white-shoes-on-a-gray-background-rAKmYTWmXnk
+- women-allbirds-tree-piper.webp: photo by Yucel M on Unsplash, https://unsplash.com/photos/gray-and-white-nike-running-shoes-NIqT6AAffb0
+- women-superga-2750-rainbow-sole.webp: photo by gryffyn m on Unsplash, https://unsplash.com/photos/white-blue-and-orange-nike-sneaker-rpm07rS8Rl8
+- women-dkny-brave-varsity-high-top.webp: "DKNY Brave Logo Varsity High-Top Sneaker 23340363 schwarz - tigerlook (3) (16415213118).jpg" by SPERA.de Designerschuhe, Taschen und Accessoires from Deutschland, CC BY 2.0, via Wikimedia Commons, https://commons.wikimedia.org/wiki/File:DKNY_Brave_Logo_Varsity_High-Top_Sneaker_23340363_schwarz_-_tigerlook_(3)_(16415213118).jpg
+- women-new-balance-ct302-pink.webp: photo by Maria Fernanda Pissioli on Unsplash, https://unsplash.com/photos/a-white-and-red-sneaker-on-a-pink-background-iH5S1Zk7a_I
+- women-fila-disruptor-neon.webp: photo by Simona Sergi on Unsplash, https://unsplash.com/photos/yellow-and-white-nike-sneakers-isCtdSuIG3M
+- women-keds-champion-mint.webp: photo by Hunter Newton on Unsplash, https://unsplash.com/photos/white-and-black-nike-low-top-sneaker-yuMuWhz-PGI
+- women-last-surprise-bubble-runner.webp: photo by Snapmaker 3D Printer on Unsplash, https://unsplash.com/photos/a-vibrant-blue-and-orange-shoe-m_qceB5Az5Y
+- women-skechers-ultra-flex-knit.webp: photo by Sufyan on Unsplash, https://unsplash.com/photos/a-white-and-orange-sneaker-on-a-white-background-4YClg2GPogQ
+- women-converse-chuck-taylor-hi-white.webp: photo by Abdul Artega on Unsplash, https://unsplash.com/photos/black-and-white-nike-air-force-1-high-GvyjcN-BB7g
+- women-puma-smash-platform-silver.webp: photo by Aditya Sharma on Unsplash, https://unsplash.com/photos/a-pair-of-white-shoes-hanging-from-a-string-dVahTuF8Y_o
+- kids-geox-flick-green.webp: photo by STONES and BONES on Unsplash, https://unsplash.com/photos/a-colorful-sneaker-is-pictured-on-a-natural-background--eWy6ezATTw
+- kids-last-surprise-junior-silver-chain-hi.webp: "Michael Kors Urban Chain High-Top Sneaker 43H3UCFE5M Kalbsleder silber (2) (16371145655).jpg" by SPERA.de Designerschuhe, Taschen und Accessoires from Deutschland, CC BY 2.0, via Wikimedia Commons, https://commons.wikimedia.org/wiki/File:Michael_Kors_Urban_Chain_High-Top_Sneaker_43H3UCFE5M_Kalbsleder_silber_(2)_(16371145655).jpg
+- kids-last-surprise-junior-quilted-hi-black.webp: "Michael Kors Urban Chain High-Top Sneaker 43F3UCFE6D Kalbsleder schwarz (2) (16362829592).jpg" by SPERA.de Designerschuhe, Taschen und Accessoires from Deutschland, CC BY 2.0, via Wikimedia Commons, https://commons.wikimedia.org/wiki/File:Michael_Kors_Urban_Chain_High-Top_Sneaker_43F3UCFE6D_Kalbsleder_schwarz_(2)_(16362829592).jpg
+- kids-jordan-air-jordan-1-kids-chicago.webp: photo by Erik Mclean on Unsplash, https://unsplash.com/photos/red-black-and-white-nike-air-jordan-1-shoes-AjXC1ZgnyZo
+- kids-puma-suede-kids-pink.webp: photo by STONES and BONES on Unsplash, https://unsplash.com/photos/a-pink-shoe-rests-on-greenery-Gadxlc5Ji0Q
+- kids-clarks-hula-grey.webp: photo by STONES and BONES on Unsplash, https://unsplash.com/photos/a-baby-shoe-is-surrounded-by-leafy-green-plants-RkE-c5a0GrE
+- kids-converse-kids-chuck-70-heart.webp: "ConverseLimited.jpg" by Converse, CC BY-SA 4.0, via Wikimedia Commons, https://commons.wikimedia.org/wiki/File:ConverseLimited.jpg
+- kids-converse-kids-chuck-taylor-ox-white.webp: "Converse side view.JPG" by Thewildone85, CC BY-SA 3.0, via Wikimedia Commons, https://commons.wikimedia.org/wiki/File:Converse_side_view.JPG
+- kids-nike-air-force-1-mid-kids.webp: photo by Buddy AN on Unsplash, https://unsplash.com/photos/a-pair-of-white-and-blue-sneakers-on-a-reflective-surface-e0kNjZzU2Mg
+- kids-ecco-kids-sandal-tan.webp: photo by STONES and BONES on Unsplash, https://unsplash.com/photos/a-stylish-sandal-sits-on-a-rock-in-water-fQ63HUDGgQ0
+- kids-last-surprise-junior-studded-buckle-hi.webp: "Michael Kors Bryn Sneaker High-Top Sneaker mit Nieten 43F4BRFS2L Kalbsleder schwarz (3) (16406241187).jpg" by SPERA.de Designerschuhe, Taschen und Accessoires from Deutschland, CC BY 2.0, via Wikimedia Commons, https://commons.wikimedia.org/wiki/File:Michael_Kors_Bryn_Sneaker_High-Top_Sneaker_mit_Nieten_43F4BRFS2L_Kalbsleder_schwarz_(3)_(16406241187).jpg
+- kids-last-surprise-junior-rainbow.webp: photo by STONES and BONES on Unsplash, https://unsplash.com/photos/a-colorful-childrens-shoe-sits-on-a-stone-gnNDlnb5-Oc
+- kids-reebok-kids-pink-stripe.webp: photo by STONES and BONES on Unsplash, https://unsplash.com/photos/a-pink-and-green-shoe-rests-on-a-rock-rMLE9o9TK9E
+- kids-veja-small-v-lock-white.webp: photo by SJ 📸 on Unsplash, https://unsplash.com/photos/a-white-sneaker-with-a-black-and-white-star-on-the-side-wHUlMvFHEbA

@@ -10,3 +10,10 @@
 .price{font-weight:800}.rate{color:#555;font-size:12px}
 @media(max-width:1000px){.best-grid{grid-template-columns:repeat(3,1fr)}}
 @media(max-width:640px){.best-grid{grid-template-columns:repeat(2,1fr)}}
+
+.best-grid .pimg img{transition:transform 260ms cubic-bezier(.3,1.4,.5,1)}
+@media (prefers-reduced-motion:no-preference){
+  .best-grid .pimg{transition:transform 240ms cubic-bezier(.2,.8,.2,1),box-shadow 240ms ease}
+  .best-grid .product:hover .pimg{transform:translateY(-6px);box-shadow:0 14px 24px -12px #0004}
+  .best-grid .product:hover .pimg img{transform:translateY(-4px) scale(1.06)}
+}

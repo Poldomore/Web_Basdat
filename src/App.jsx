@@ -10,22 +10,30 @@ import Features from './components/Features/Features'
 import Footer from './components/Footer/Footer'
 import Shop from './components/Shop/Shop'
 import ProductPage from './components/Shop/ProductPage'
-import { readRoute } from './navigation'
-import { addCartItem, loadCart, saveCart } from './data/cart'
+import { readRoute, viewHref } from './navigation'
+import { addCartItem, cartItemKey, loadCart, saveCart } from './data/cart'
+import { loadWishlist, saveWishlist, toggleWishlist } from './data/wishlist'
+import Favorites from './components/Favorites/Favorites'
+import Checkout from './components/Checkout/Checkout'
 
 const Account = lazy(() => import('./components/Account/Account'))
 const Cart = lazy(() => import('./components/Cart/Cart'))
+const Search = lazy(() => import('./components/Search/Search'))
 
 // ponytail: CSS co-located per component; switch to *.module.css when class names start colliding
 export default function App() {
   const [route, setRoute] = useState(readRoute)
   const { tab, product } = route
-  const [liked, setLiked] = useState({})
+  const [liked, setLiked] = useState(loadWishlist)
   const [activeDialog, setActiveDialog] = useState(null)
   const [cart, setCart] = useState(loadCart)
+  // Keys picked in the cart drawer; null means "checkout everything" (e.g. after a reload).
+  const [checkoutKeys, setCheckoutKeys] = useState(null)
+  const checkoutItems = checkoutKeys ? cart.filter((item) => checkoutKeys.includes(cartItemKey(item))) : cart
   const cartCount = cart.reduce((total, item) => total + item.quantity, 0)
 
   useEffect(() => { saveCart(cart) }, [cart])
+  useEffect(() => { saveWishlist(liked) }, [liked])
 
   useEffect(() => {
     const restoreRoute = () => setRoute(readRoute())
@@ -61,7 +69,7 @@ export default function App() {
   }
 
   function toggleWish(image) {
-    setLiked((current) => ({ ...current, [image]: !current[image] }))
+    setLiked((current) => toggleWishlist(current, image))
   }
 
   function addToCart(product, size) {
@@ -76,10 +84,24 @@ export default function App() {
     setActiveDialog(null)
   }
 
+  function startCheckout(keys) {
+    setCheckoutKeys(keys)
+    setActiveDialog(null)
+    window.history.replaceState({ ...window.history.state, storefrontScroll: window.scrollY }, '')
+    window.history.pushState(null, '', viewHref('Checkout'))
+    setRoute(readRoute())
+  }
+
+  function orderPlaced(items) {
+    const keys = items.map(cartItemKey)
+    setCart((current) => current.filter((item) => !keys.includes(cartItemKey(item))))
+    setCheckoutKeys(null)
+  }
+
   return (
     <>
-      <Header active={tab} onNavigate={navigate} cartCount={cartCount}
-        onCart={(event) => openDialog(event, 'cart')} onAccount={(event) => openDialog(event, 'account')} />
+      <Header active={tab} onNavigate={navigate} cartCount={cartCount} wishCount={Object.keys(liked).length}
+        onCart={(event) => openDialog(event, 'cart')} onSearch={(event) => openDialog(event, 'search')} onAccount={(event) => openDialog(event, 'account')} />
       {tab === 'Home' ? (
         <>
           <Hero />
@@ -91,6 +113,10 @@ export default function App() {
             <Features />
           </main>
         </>
+      ) : tab === 'Checkout' ? (
+        <Checkout hidden={Boolean(product)} items={checkoutItems} onChange={setCart} onNavigate={navigate} onPlaced={orderPlaced} />
+      ) : tab === 'Favorites' ? (
+        <Favorites hidden={Boolean(product)} liked={liked} onWish={toggleWish} onNavigate={navigate} />
       ) : (
         <Shop key={tab} tab={tab} hidden={Boolean(product)} onNavigate={navigate} liked={liked} onWish={toggleWish} />
       )}
@@ -98,8 +124,9 @@ export default function App() {
         onAddToCart={addToCart} liked={liked} onWish={toggleWish} />}
       <Footer />
       <Suspense fallback={null}>
-        {activeDialog === 'cart' && <Cart items={cart} onChange={setCart} onClose={closeDialog} />}
+        {activeDialog === 'cart' && <Cart items={cart} onChange={setCart} onClose={closeDialog} onCheckout={startCheckout} />}
         {activeDialog === 'account' && <Account onClose={closeDialog} />}
+        {activeDialog === 'search' && <Search onClose={closeDialog} onNavigate={navigate} />}
       </Suspense>
     </>
   )

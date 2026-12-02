@@ -1,4 +1,4 @@
-export const navLinks = ['Home', 'Shop', 'Men', 'Women', 'Kids', 'Brands', 'Sale']
+export const navLinks = ['Home', 'Shop', 'Men', 'Women', 'Kids', 'Brands']
 
 export const heroSlides = [
   { img: '/assets/hero-banner.webp', alt: 'Steal the spotlight', card: 'Air Jordan 1' },
@@ -8,11 +8,11 @@ export const heroSlides = [
 
 export const brands = [
   { name: 'Nike', img: '/assets/brands/logo_nike.webp' },
-  { name: 'Adidas', img: '/assets/brands/logo_adidas.webp' },
-  { name: 'New Balance', img: '/assets/brands/logo_nb.webp' },
-  { name: 'Puma', img: '/assets/brands/logo_puma.webp' },
-  { name: 'Converse', img: '/assets/brands/logo_converse.webp' },
-  { name: 'Vans', img: '/assets/brands/logo_vans.webp' },
+  { name: 'Adidas', img: '/assets/brands/logo_adidas.webp?v=3b5406ef90' },
+  { name: 'New Balance', img: '/assets/brands/logo_nb.webp?v=d3861df41e' },
+  { name: 'Puma', img: '/assets/brands/logo_puma.webp?v=4338a94eec' },
+  { name: 'Converse', img: '/assets/brands/logo_converse.webp?v=c3b77859c6' },
+  { name: 'Vans', img: '/assets/brands/logo_vans.webp?v=8a1c7e4932' },
 ]
 
 export const categories = [

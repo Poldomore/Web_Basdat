@@ -38,7 +38,7 @@ function CartLine({ item, selected, onToggle, onQuantity, onRemove }) {
   )
 }
 
-export default function Cart({ items, onChange, onClose }) {
+export default function Cart({ items, onChange, onClose, onCheckout }) {
   const dialog = useRef(null)
   const heading = useRef(null)
   const [excluded, setExcluded] = useState([])
@@ -154,7 +154,7 @@ export default function Cart({ items, onChange, onClose }) {
             </div>
 
             <button className="cart-checkout" type="button" disabled={!selected.length}
-              onClick={() => setCheckoutMessage('Checkout is a preview. No order was placed.')}>
+              onClick={() => onCheckout(selected.map(cartItemKey))}>
               <Icon d={cart} /> <span>Proceed to Checkout</span> <span aria-hidden="true">→</span>
             </button>
             <button className="cart-voucher-toggle" type="button" aria-expanded={voucherOpen} aria-controls="cart-voucher"

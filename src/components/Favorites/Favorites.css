@@ -1,0 +1,129 @@
+/* ---------- Hero (artwork from the design mockup) ---------- */
+.fav-hero { overflow: hidden; background: #0d0a0b; }
+.fav-hero img { display: block; width: 100%; height: auto; object-fit: cover; object-position: 45% center; }
+
+/* ---------- Layout ---------- */
+.fav-main {
+  width: min(100%, 1440px);
+  margin-inline: auto;
+  padding: clamp(24px, 3vw, 40px) clamp(16px, 3vw, 40px) clamp(56px, 6vw, 96px);
+}
+.fav-head { gap: 8px 16px; }
+.fav-back {
+  display: grid;
+  width: 46px;
+  height: 46px;
+  place-items: center;
+  border: 1.5px solid #fcf8ef80;
+  border-radius: 12px;
+  transition: background 150ms, border-color 150ms, transform 150ms;
+}
+.fav-back svg { width: 22px; height: 22px; fill: none; stroke: #fff; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.fav-back:hover { border-color: #e0101e; background: #e0101e; transform: translateX(-3px); }
+.fav-back:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+.fav-page .fav-head h1 {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-left: 8px;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: clamp(1.6rem, 2.6vw, 2.15rem);
+  font-style: normal;
+  font-weight: 700;
+  text-shadow: none;
+}
+.fav-bolt { width: 12px; height: 20px; fill: #e0101e; transform: rotate(14deg); }
+.fav-head small { color: #ffffffcc; font-size: 1.05rem; }
+
+.fav-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px 22px; }
+
+/* Horizontal card variant: shoe left, divider, details right. */
+.fav-card { display: grid; grid-template-columns: 1.15fr 1fr; align-items: center; min-height: 190px; }
+.fav-card .card-img { height: 170px; padding: 18px 10px 18px 22px; }
+.fav-card .card-info {
+  gap: 4px;
+  margin: 26px 0;
+  padding: 4px 44px 4px 20px;
+  border-left: 1.5px solid #0d0a0b26;
+}
+.fav-card .card-info b { font-size: 1.15rem; font-weight: 900; letter-spacing: -.01em; }
+.fav-card .card-model { font-size: .98rem; }
+.fav-card .card-price { margin-top: 10px; font-size: 1.4rem; }
+
+/* faint crown/flame watermark behind the shoe, like the mockup */
+.fav-card .card-img { position: relative; isolation: isolate; }
+.fav-card .card-img::before {
+  position: absolute;
+  inset: 6% 22% 34% 34%;
+  z-index: -1;
+  background: #0d0a0b0b;
+  clip-path: polygon(0 100%, 8% 30%, 26% 58%, 40% 0, 54% 52%, 70% 18%, 78% 56%, 100% 26%, 92% 100%);
+  content: '';
+}
+
+/* Star rating with partial fill (e.g. 4.5 shows half a star). */
+.fav-rating { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin-top: 4px; }
+.fav-rating em { color: #3b3633; font-size: .88rem; font-style: normal; white-space: nowrap; }
+.fav-stars {
+  --star: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7L12 17.3 5.8 21l1.6-7L2 9.2l7.1-.6z'/%3E%3C/svg%3E");
+  flex: none;
+  width: 90px;
+  height: 17px;
+  background: linear-gradient(90deg, #f5a623 var(--fill), #d9d3cb var(--fill));
+  -webkit-mask: var(--star) 0 0 / 18px 17px repeat-x;
+  mask: var(--star) 0 0 / 18px 17px repeat-x;
+}
+.fav-card .card-heart svg { width: 26px; height: 26px; fill: var(--red); stroke: var(--red); }
+.fav-card .card-info::after {
+  position: absolute;
+  right: -5px;
+  bottom: -5px;
+  width: 30px;
+  height: 20px;
+  background: var(--red);
+  clip-path: polygon(100% 0, 100% 100%, 0 100%);
+  content: '';
+}
+.fav-card .card-heart:hover svg { fill: none; }
+
+.fav-card.leaving { pointer-events: none; animation: fav-out 320ms cubic-bezier(.5, 0, .7, .4) forwards; }
+@keyframes fav-out {
+  to { opacity: 0; transform: translateY(18px) rotate(-3deg) scale(.86); }
+}
+
+.fav-empty {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  padding: clamp(48px, 8vw, 96px) 16px;
+  border: 2px dashed #ffffff33;
+  text-align: center;
+}
+.fav-empty b { font-size: 1.4rem; font-style: italic; }
+.fav-empty p { margin: 0; color: #ffffffa6; }
+.fav-empty a {
+  margin-top: 10px;
+  padding: 12px 28px;
+  color: #fff;
+  background: #e0101e;
+  font-weight: 800;
+  clip-path: polygon(6% 0, 100% 0, 94% 100%, 0 100%);
+  transition: transform 150ms, filter 150ms;
+}
+.fav-empty a:hover { filter: brightness(1.12); transform: translateY(-2px); }
+.fav-empty-heart svg { width: 56px; height: 56px; fill: none; stroke: #e0101e; stroke-width: 1.6; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .fav-hero img { animation: fav-hero-in 700ms cubic-bezier(.2, .7, .2, 1) both; }
+  .fav-empty-heart { animation: fav-beat 1.4s ease-in-out infinite; }
+}
+@keyframes fav-hero-in { from { opacity: 0; transform: scale(1.04); } }
+@keyframes fav-beat { 0%, 100% { transform: scale(1); } 15% { transform: scale(1.18); } 30% { transform: scale(1); } 45% { transform: scale(1.1); } }
+
+@media (max-width: 1180px) { .fav-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 640px) {
+  .fav-hero img { min-height: 84px; }
+  .fav-grid { grid-template-columns: 1fr; gap: 16px; }
+  .fav-card { min-height: 150px; }
+  .fav-card .card-img { height: 130px; }
+}

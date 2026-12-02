@@ -86,7 +86,7 @@ export default function Account({ onClose }) {
       <div className={`account-scene${signup ? ' account-scene-signup' : ''}`}>
         <div className="account-art" aria-hidden="true">
           <img className="account-poster" src="/assets/account-poster.webp" alt="" decoding="async" />
-          <img className="account-logo" src="/assets/logo.webp" alt="" width="480" height="160" />
+          <img className="account-logo" src="/assets/logo.webp?v=f1834fc5f6" alt="" width="480" height="160" />
           <p className="account-art-title"><span>{signup ? 'JOIN THE' : 'WELCOME'}</span><span>{signup ? 'CREW!' : 'BACK!'}</span></p>
         </div>
 

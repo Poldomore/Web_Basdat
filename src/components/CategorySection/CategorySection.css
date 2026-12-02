@@ -3,3 +3,10 @@
 .cat img{height:90px;width:100%;object-fit:contain}
 @media(max-width:1000px){.cat-grid{grid-template-columns:repeat(4,1fr)}}
 @media(max-width:640px){.cat-grid{grid-template-columns:repeat(2,1fr)}}
+
+.cat img{transition:transform 260ms cubic-bezier(.3,1.4,.5,1)}
+@media (prefers-reduced-motion:no-preference){
+  .cat{transition:transform 240ms cubic-bezier(.2,.8,.2,1),box-shadow 240ms ease}
+  .cat:hover,.cat:focus-visible{transform:translateY(-6px);box-shadow:0 14px 24px -12px #0004}
+  .cat:hover img,.cat:focus-visible img{transform:translateY(-4px) scale(1.06)}
+}

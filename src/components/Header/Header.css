@@ -4,20 +4,20 @@
 .logo{display:flex;align-items:center}.logo img{height:64px;width:auto;object-fit:contain;flex-shrink:0}
 .links{display:flex;gap:30px;font-size:15px;font-weight:500;margin:0;justify-self:center;font-family:Poppins,system-ui,sans-serif}
 .links .active{color:#e31e24;border-bottom:2px solid #e31e24;padding-bottom:2px}
-.links .sale{color:#e31e24}
 .icons{display:flex;gap:28px;margin-left:0;justify-self:end}
-.icons button{background:none;border:0;cursor:pointer;position:relative;padding:0}
+.icons button,.icons .wish{background:none;border:0;cursor:pointer;position:relative;padding:0;display:grid;place-items:center}
 .icons svg{width:26px;height:26px;fill:none;stroke:#111;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-.cart .badge{position:absolute;top:-7px;right:-8px;background:#e31e24;color:#fff;font-size:10px;min-width:16px;height:16px;border-radius:99px;display:grid;place-items:center;font-weight:700}
+.wish .badge,.cart .badge{position:absolute;top:-7px;right:-8px;background:#e31e24;color:#fff;font-size:10px;min-width:16px;height:16px;border-radius:99px;display:grid;place-items:center;font-weight:700}
 @media(max-width:1000px) {
   :root { --store-nav-clearance: 138px; }
   .nav { grid-template-columns: minmax(0, 1fr) auto; gap: 0; padding: 7px clamp(12px, 3vw, 32px) 0; }
   .nav .logo { grid-area: 1 / 1; min-width: 0; padding-right: 8px; }
   .nav .logo img { width: min(192px, 100%); height: auto; }
   .nav .icons { grid-area: 1 / 2; gap: clamp(2px, 1.4vw, 14px); }
-  .nav .icons button { display: grid; place-items: center; width: 42px; min-height: 44px; }
+  .nav .icons :is(button, .wish) { display: grid; place-items: center; width: 42px; min-height: 44px; }
   .nav .icons svg { width: 23px; height: 23px; }
-  .nav .cart .badge { top: 2px; right: 1px; }
+  .nav :is(.cart, .wish) .badge { top: 2px; right: 1px; }
+  .nav .icons .wish::before { inset: 6px -2px; }
   .nav .links {
     grid-area: 2 / 1 / 3 / -1;
     justify-self: stretch;
@@ -27,3 +27,13 @@
   .nav .links a { display: inline-flex; flex: none; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; }
   .nav .links .active { padding-bottom: 0; }
 }
+
+/* Favorites link: red slanted chip when active, like the comic nav tab. */
+.icons .wish{isolation:isolate}
+.icons .wish::before{position:absolute;inset:-8px -14px;z-index:-1;background:#e31e24;clip-path:polygon(18% 0,100% 0,82% 100%,0 100%);transform:scaleX(0);transition:transform 220ms cubic-bezier(.3,1.4,.5,1);content:''}
+.icons .wish.on::before{transform:none}
+.icons .wish.on svg{stroke:#fff;fill:#fff}
+.icons .wish.on .badge{background:#111}
+.icons .wish:focus-visible{outline:2px solid #e31e24;outline-offset:6px}
+@media (prefers-reduced-motion:no-preference){.wish .badge{animation:wish-pop 320ms cubic-bezier(.3,1.8,.5,1)}}
+@keyframes wish-pop{0%{transform:scale(.3)}70%{transform:scale(1.3)}100%{transform:none}}

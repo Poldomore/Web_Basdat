@@ -23,7 +23,7 @@ export function productHref(product, tab) {
 export function readRoute() {
   const query = new URLSearchParams(window.location.search)
   const product = productsBySlug.get(query.get('product'))
-  const requestedTab = navLinks.find((name) => name.toLowerCase() === query.get('view')) ?? 'Home'
+  const requestedTab = [...navLinks, 'Favorites', 'Checkout'].find((name) => name.toLowerCase() === query.get('view')) ?? 'Home'
   const tab = product && !(isAudienceCollection(requestedTab) && belongsToCollection(product, requestedTab)) ? 'Shop' : requestedTab
   return { product, tab, hash: window.location.hash, scrollY: window.history.state?.storefrontScroll }
 }
