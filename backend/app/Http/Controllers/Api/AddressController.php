@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
-use App\Models\Address;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -12,13 +11,17 @@ class AddressController extends Controller
 {
     public function index(Request $request): JsonResponse
     {
-        $addresses = $request->user()
-            ->addresses()
-            ->orderByDesc('is_default')
-            ->latest('id')
-            ->get();
+        $userId = (int) $request->attributes->get('auth_user')->id;
 
-        return response()->json($addresses);
+        $rows = DB::select(
+            'SELECT id, user_id, recipient_name, phone, street, city, is_default, created_at, updated_at
+             FROM addresses
+             WHERE user_id = ?
+             ORDER BY is_default DESC, id DESC',
+            [$userId]
+        );
+
+        return response()->json(array_map(fn (object $row) => $this->formatAddress($row), $rows));
     }
 
     public function store(Request $request): JsonResponse
@@ -31,35 +34,64 @@ class AddressController extends Controller
             'is_default' => ['sometimes', 'boolean'],
         ]);
 
-        $isDefault = (bool) ($validated['is_default'] ?? false);
+        $userId = (int) $request->attributes->get('auth_user')->id;
+        $isDefault = ! empty($validated['is_default']) ? 1 : 0;
+        $now = now()->toDateTimeString();
 
-        $address = DB::transaction(function () use ($request, $validated, $isDefault) {
+        $addressId = DB::transaction(function () use ($userId, $validated, $isDefault, $now): int {
             if ($isDefault) {
-                $request->user()->addresses()->update(['is_default' => false]);
+                DB::update('UPDATE addresses SET is_default = 0, updated_at = ? WHERE user_id = ?', [$now, $userId]);
             }
 
-            return $request->user()->addresses()->create([
-                'recipient_name' => $validated['recipient_name'],
-                'phone' => $validated['phone'],
-                'street' => $validated['street'],
-                'city' => $validated['city'],
-                'is_default' => $isDefault,
-            ]);
+            DB::insert(
+                'INSERT INTO addresses (user_id, recipient_name, phone, street, city, is_default, created_at, updated_at)
+                 VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+                [
+                    $userId,
+                    $validated['recipient_name'],
+                    $validated['phone'],
+                    $validated['street'],
+                    $validated['city'],
+                    $isDefault,
+                    $now,
+                    $now,
+                ]
+            );
+
+            return (int) DB::getPdo()->lastInsertId();
         });
 
-        return response()->json($address, 201);
+        $row = DB::selectOne(
+            'SELECT id, user_id, recipient_name, phone, street, city, is_default, created_at, updated_at
+             FROM addresses WHERE id = ? LIMIT 1',
+            [$addressId]
+        );
+
+        return response()->json($this->formatAddress($row), 201);
     }
 
-    public function show(Request $request, Address $address): JsonResponse
+    public function show(Request $request, int $id): JsonResponse
     {
-        abort_unless($address->user_id === $request->user()->id, 403, 'Forbidden.');
+        $userId = (int) $request->attributes->get('auth_user')->id;
+        $row = DB::selectOne(
+            'SELECT id, user_id, recipient_name, phone, street, city, is_default, created_at, updated_at
+             FROM addresses WHERE id = ? LIMIT 1',
+            [$id]
+        );
 
-        return response()->json($address);
+        abort_if(! $row, 404, 'Address not found.');
+        abort_unless((int) $row->user_id === $userId, 403, 'Forbidden.');
+
+        return response()->json($this->formatAddress($row));
     }
 
-    public function update(Request $request, Address $address): JsonResponse
+    public function update(Request $request, int $id): JsonResponse
     {
-        abort_unless($address->user_id === $request->user()->id, 403, 'Forbidden.');
+        $userId = (int) $request->attributes->get('auth_user')->id;
+        $existing = DB::selectOne('SELECT * FROM addresses WHERE id = ? LIMIT 1', [$id]);
+
+        abort_if(! $existing, 404, 'Address not found.');
+        abort_unless((int) $existing->user_id === $userId, 403, 'Forbidden.');
 
         $validated = $request->validate([
             'recipient_name' => ['sometimes', 'required', 'string', 'max:255'],
@@ -69,28 +101,71 @@ class AddressController extends Controller
             'is_default' => ['sometimes', 'boolean'],
         ]);
 
-        DB::transaction(function () use ($request, $address, $validated) {
+        $now = now()->toDateTimeString();
+        $isDefault = array_key_exists('is_default', $validated)
+            ? (! empty($validated['is_default']) ? 1 : 0)
+            : (int) $existing->is_default;
+
+        DB::transaction(function () use ($userId, $id, $existing, $validated, $isDefault, $now): void {
             if (! empty($validated['is_default'])) {
-                $request->user()
-                    ->addresses()
-                    ->where('id', '!=', $address->id)
-                    ->update(['is_default' => false]);
+                DB::update(
+                    'UPDATE addresses SET is_default = 0, updated_at = ? WHERE user_id = ? AND id != ?',
+                    [$now, $userId, $id]
+                );
             }
 
-            $address->update($validated);
+            DB::update(
+                'UPDATE addresses
+                 SET recipient_name = ?, phone = ?, street = ?, city = ?, is_default = ?, updated_at = ?
+                 WHERE id = ?',
+                [
+                    $validated['recipient_name'] ?? $existing->recipient_name,
+                    $validated['phone'] ?? $existing->phone,
+                    $validated['street'] ?? $existing->street,
+                    $validated['city'] ?? $existing->city,
+                    $isDefault,
+                    $now,
+                    $id,
+                ]
+            );
         });
 
-        return response()->json($address->fresh());
+        $updated = DB::selectOne(
+            'SELECT id, user_id, recipient_name, phone, street, city, is_default, created_at, updated_at
+             FROM addresses WHERE id = ? LIMIT 1',
+            [$id]
+        );
+
+        return response()->json($this->formatAddress($updated));
     }
 
-    public function destroy(Request $request, Address $address): JsonResponse
+    public function destroy(Request $request, int $id): JsonResponse
     {
-        abort_unless($address->user_id === $request->user()->id, 403, 'Forbidden.');
+        $userId = (int) $request->attributes->get('auth_user')->id;
+        $existing = DB::selectOne('SELECT id, user_id FROM addresses WHERE id = ? LIMIT 1', [$id]);
 
-        $address->delete();
+        abort_if(! $existing, 404, 'Address not found.');
+        abort_unless((int) $existing->user_id === $userId, 403, 'Forbidden.');
+
+        DB::delete('DELETE FROM addresses WHERE id = ?', [$id]);
 
         return response()->json([
             'message' => 'Address deleted.',
         ]);
+    }
+
+    private function formatAddress(object $row): array
+    {
+        return [
+            'id' => (int) $row->id,
+            'user_id' => (int) $row->user_id,
+            'recipient_name' => $row->recipient_name,
+            'phone' => $row->phone,
+            'street' => $row->street,
+            'city' => $row->city,
+            'is_default' => (bool) $row->is_default,
+            'created_at' => $row->created_at,
+            'updated_at' => $row->updated_at,
+        ];
     }
 }

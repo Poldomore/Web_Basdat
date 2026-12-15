@@ -2,16 +2,14 @@
 
 namespace Database\Seeders;
 
-use App\Models\Brand;
-use App\Models\Category;
-use App\Models\Product;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 
 class CatalogSeeder extends Seeder
 {
     /**
-     * Seed brands, categories, and products from the exported frontend catalog JSON.
+     * Seed brands, categories, and products using 100% raw SQL.
      */
     public function run(): void
     {
@@ -23,39 +21,70 @@ class CatalogSeeder extends Seeder
             $logoMap[strtolower($brand['name'])] = $brand['img'] ?? null;
         }
 
-        $brandModels = [];
-        $categoryModels = [];
+        $now = now()->toDateTimeString();
+        $brandIds = [];
+        $categoryIds = [];
 
         foreach ($products as $item) {
             $brandName = $item['brand'];
-            if (! isset($brandModels[$brandName])) {
-                $brandModels[$brandName] = Brand::updateOrCreate(
-                    ['name' => $brandName],
-                    ['logo' => $logoMap[strtolower($brandName)] ?? null]
-                );
+            if (! isset($brandIds[$brandName])) {
+                $logo = $logoMap[strtolower($brandName)] ?? null;
+                $existingBrand = DB::selectOne('SELECT id FROM brands WHERE name = ? LIMIT 1', [$brandName]);
+
+                if ($existingBrand) {
+                    DB::update(
+                        'UPDATE brands SET logo = ?, updated_at = ? WHERE id = ?',
+                        [$logo, $now, $existingBrand->id]
+                    );
+                    $brandIds[$brandName] = (int) $existingBrand->id;
+                } else {
+                    DB::insert(
+                        'INSERT INTO brands (name, logo, created_at, updated_at) VALUES (?, ?, ?, ?)',
+                        [$brandName, $logo, $now, $now]
+                    );
+                    $brandIds[$brandName] = (int) DB::getPdo()->lastInsertId();
+                }
             }
 
             $categoryName = $item['cat'];
-            if (! isset($categoryModels[$categoryName])) {
-                $categoryModels[$categoryName] = Category::firstOrCreate([
-                    'name' => $categoryName,
-                ]);
+            if (! isset($categoryIds[$categoryName])) {
+                $existingCat = DB::selectOne('SELECT id FROM categories WHERE name = ? LIMIT 1', [$categoryName]);
+
+                if ($existingCat) {
+                    $categoryIds[$categoryName] = (int) $existingCat->id;
+                } else {
+                    DB::insert(
+                        'INSERT INTO categories (name, created_at, updated_at) VALUES (?, ?, ?)',
+                        [$categoryName, $now, $now]
+                    );
+                    $categoryIds[$categoryName] = (int) DB::getPdo()->lastInsertId();
+                }
             }
 
-            Product::updateOrCreate(
-                [
-                    'brand_id' => $brandModels[$brandName]->id,
-                    'model' => $item['model'],
-                ],
-                [
-                    'category_id' => $categoryModels[$categoryName]->id,
-                    'audience' => $item['audience'],
-                    'price' => $item['price'],
-                    'rating' => $item['rating'] ?? null,
-                    'reviews_count' => $item['reviews'] ?? 0,
-                    'image' => $item['img'],
-                ]
+            $brandId = $brandIds[$brandName];
+            $categoryId = $categoryIds[$categoryName];
+            $rating = $item['rating'] ?? null;
+            $reviews = (int) ($item['reviews'] ?? 0);
+
+            $existingProduct = DB::selectOne(
+                'SELECT id FROM products WHERE brand_id = ? AND model = ? LIMIT 1',
+                [$brandId, $item['model']]
             );
+
+            if ($existingProduct) {
+                DB::update(
+                    'UPDATE products
+                     SET category_id = ?, audience = ?, price = ?, rating = ?, reviews_count = ?, image = ?, updated_at = ?
+                     WHERE id = ?',
+                    [$categoryId, $item['audience'], $item['price'], $rating, $reviews, $item['img'], $now, $existingProduct->id]
+                );
+            } else {
+                DB::insert(
+                    'INSERT INTO products (brand_id, category_id, model, audience, price, rating, reviews_count, image, created_at, updated_at)
+                     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+                    [$brandId, $categoryId, $item['model'], $item['audience'], $item['price'], $rating, $reviews, $item['img'], $now, $now]
+                );
+            }
         }
     }
 }

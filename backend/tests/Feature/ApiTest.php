@@ -2,25 +2,33 @@
 
 namespace Tests\Feature;
 
-use App\Models\Address;
-use App\Models\Brand;
-use App\Models\Order;
-use App\Models\Product;
-use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Laravel\Sanctum\Sanctum;
+use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 class ApiTest extends TestCase
 {
     use RefreshDatabase;
 
+    private function registerUser(string $username, string $email): array
+    {
+        $response = $this->postJson('/api/register', [
+            'username' => $username,
+            'email' => $email,
+            'password' => 'secret123',
+            'password_confirmation' => 'secret123',
+        ])->assertCreated();
+
+        return [$response->json('token'), $response->json('user')];
+    }
+
     public function test_health_and_products_listing_with_audience_includes_unisex(): void
     {
         $this->seed();
-        $this->seed(); // verify idempotency
+        $this->seed(); // verify raw SQL seeders are idempotent
 
-        $this->assertDatabaseCount('products', 63);
+        $countRow = DB::selectOne('SELECT COUNT(*) AS total FROM products');
+        $this->assertSame(63, (int) $countRow->total);
 
         $this->getJson('/api')
             ->assertOk()
@@ -50,20 +58,16 @@ class ApiTest extends TestCase
             ->assertJsonStructure([['id', 'name', 'products_count']]);
     }
 
-    public function test_register_and_login_by_username(): void
+    public function test_register_and_login_by_username_and_logout(): void
     {
         $this->seed();
 
-        $register = $this->postJson('/api/register', [
-            'username' => 'rizky_dev',
-            'email' => 'rizky@example.com',
-            'password' => 'secret123',
-            'password_confirmation' => 'secret123',
-        ]);
+        [$token] = $this->registerUser('rizky_dev', 'rizky@example.com');
 
-        $register->assertCreated()
-            ->assertJsonPath('user.username', 'rizky_dev')
-            ->assertJsonStructure(['user', 'token']);
+        $this->withToken($token)
+            ->getJson('/api/me')
+            ->assertOk()
+            ->assertJsonPath('username', 'rizky_dev');
 
         $login = $this->postJson('/api/login', [
             'login' => 'rizky_dev',
@@ -78,6 +82,14 @@ class ApiTest extends TestCase
             'login' => 'rizky_dev',
             'password' => 'wrongpass',
         ])->assertStatus(422);
+
+        $this->withToken($token)
+            ->postJson('/api/logout')
+            ->assertOk();
+
+        $this->withToken($token)
+            ->getJson('/api/me')
+            ->assertStatus(401);
     }
 
     public function test_unauthenticated_cart_returns_401_json(): void
@@ -90,26 +102,28 @@ class ApiTest extends TestCase
     public function test_cart_add_twice_increments_quantity(): void
     {
         $this->seed();
-        $user = User::factory()->create(['username' => 'cartuser']);
-        Sanctum::actingAs($user);
+        [$token] = $this->registerUser('cartuser', 'cartuser@example.com');
 
-        $product = Product::firstOrFail();
+        $product = DB::selectOne('SELECT id FROM products ORDER BY id ASC LIMIT 1');
 
-        $this->postJson('/api/cart', [
-            'product_id' => $product->id,
-            'size' => '42',
-            'quantity' => 1,
-        ])->assertCreated()
+        $this->withToken($token)
+            ->postJson('/api/cart', [
+                'product_id' => (int) $product->id,
+                'size' => '42',
+                'quantity' => 1,
+            ])->assertCreated()
             ->assertJsonPath('quantity', 1);
 
-        $this->postJson('/api/cart', [
-            'product_id' => $product->id,
-            'size' => '42',
-            'quantity' => 2,
-        ])->assertOk()
+        $this->withToken($token)
+            ->postJson('/api/cart', [
+                'product_id' => (int) $product->id,
+                'size' => '42',
+                'quantity' => 2,
+            ])->assertOk()
             ->assertJsonPath('quantity', 3);
 
-        $this->getJson('/api/cart')
+        $this->withToken($token)
+            ->getJson('/api/cart')
             ->assertOk()
             ->assertJsonCount(1, 'items')
             ->assertJsonPath('items.0.quantity', 3);
@@ -118,34 +132,42 @@ class ApiTest extends TestCase
     public function test_place_order_computes_totals_snapshots_items_and_clears_cart(): void
     {
         $this->seed();
-        $user = User::factory()->create(['username' => 'buyer']);
-        Sanctum::actingAs($user);
+        [$token] = $this->registerUser('buyer', 'buyer@example.com');
 
-        $address = Address::create([
-            'user_id' => $user->id,
-            'recipient_name' => 'Buyer One',
-            'phone' => '+62 811-1111-1111',
-            'street' => 'Jl. Sudirman 10',
-            'city' => 'Jakarta',
-            'is_default' => true,
-        ]);
+        $addressRes = $this->withToken($token)
+            ->postJson('/api/addresses', [
+                'recipient_name' => 'Buyer One',
+                'phone' => '+62 811-1111-1111',
+                'street' => 'Jl. Sudirman 10',
+                'city' => 'Jakarta',
+                'is_default' => true,
+            ])->assertCreated();
 
-        $product = Product::with('brand')->firstOrFail();
+        $addressId = $addressRes->json('id');
 
-        $this->postJson('/api/cart', [
-            'product_id' => $product->id,
-            'size' => '43',
-            'quantity' => 2,
-        ])->assertCreated();
+        $product = DB::selectOne(
+            'SELECT p.id, p.model, p.price, b.name AS brand_name
+             FROM products p
+             INNER JOIN brands b ON b.id = p.brand_id
+             ORDER BY p.id ASC LIMIT 1'
+        );
+
+        $this->withToken($token)
+            ->postJson('/api/cart', [
+                'product_id' => (int) $product->id,
+                'size' => '43',
+                'quantity' => 2,
+            ])->assertCreated();
 
         $expectedSubtotal = number_format((float) $product->price * 2, 2, '.', '');
         $expectedTotal = number_format(((float) $product->price * 2) + 10.00, 2, '.', '');
 
-        $orderRes = $this->postJson('/api/orders', [
-            'address_id' => $address->id,
-            'shipping_method' => 'express',
-            'payment_method' => 'card',
-        ]);
+        $orderRes = $this->withToken($token)
+            ->postJson('/api/orders', [
+                'address_id' => $addressId,
+                'shipping_method' => 'express',
+                'payment_method' => 'card',
+            ]);
 
         $orderRes->assertCreated()
             ->assertJsonPath('recipient_name', 'Buyer One')
@@ -154,66 +176,73 @@ class ApiTest extends TestCase
             ->assertJsonPath('total', $expectedTotal)
             ->assertJsonPath('status', 'pending')
             ->assertJsonCount(1, 'items')
-            ->assertJsonPath('items.0.product_name', "{$product->brand->name} {$product->model}")
+            ->assertJsonPath('items.0.product_name', "{$product->brand_name} {$product->model}")
             ->assertJsonPath('items.0.quantity', 2);
 
-        $this->getJson('/api/cart')
+        $this->withToken($token)
+            ->getJson('/api/cart')
             ->assertOk()
             ->assertJsonCount(0, 'items');
 
         $orderId = $orderRes->json('id');
-        $this->patchJson("/api/orders/{$orderId}/cancel")
+        $this->withToken($token)
+            ->patchJson("/api/orders/{$orderId}/cancel")
             ->assertOk()
             ->assertJsonPath('status', 'cancelled');
 
-        $this->patchJson("/api/orders/{$orderId}/cancel")
+        $this->withToken($token)
+            ->patchJson("/api/orders/{$orderId}/cancel")
             ->assertStatus(422);
     }
 
     public function test_cannot_place_order_with_empty_cart(): void
     {
         $this->seed();
-        $user = User::factory()->create(['username' => 'emptycart']);
-        Sanctum::actingAs($user);
+        [$token] = $this->registerUser('emptycart', 'emptycart@example.com');
 
-        $address = Address::create([
-            'user_id' => $user->id,
-            'recipient_name' => 'Empty User',
-            'phone' => '+62 811-0000-0000',
-            'street' => 'Jl. Kosong 1',
-            'city' => 'Depok',
-            'is_default' => true,
-        ]);
+        $addressRes = $this->withToken($token)
+            ->postJson('/api/addresses', [
+                'recipient_name' => 'Empty User',
+                'phone' => '+62 811-0000-0000',
+                'street' => 'Jl. Kosong 1',
+                'city' => 'Depok',
+                'is_default' => true,
+            ])->assertCreated();
 
-        $this->postJson('/api/orders', [
-            'address_id' => $address->id,
-            'shipping_method' => 'regular',
-            'payment_method' => 'bank',
-        ])->assertStatus(422);
+        $this->withToken($token)
+            ->postJson('/api/orders', [
+                'address_id' => $addressRes->json('id'),
+                'shipping_method' => 'regular',
+                'payment_method' => 'bank',
+            ])->assertStatus(422);
     }
 
     public function test_wishlist_is_idempotent_and_deletable(): void
     {
         $this->seed();
-        $user = User::factory()->create(['username' => 'wishuser']);
-        Sanctum::actingAs($user);
+        [$token] = $this->registerUser('wishuser', 'wishuser@example.com');
 
-        $product = Product::firstOrFail();
+        $product = DB::selectOne('SELECT id FROM products ORDER BY id ASC LIMIT 1');
 
-        $this->postJson('/api/wishlist', ['product_id' => $product->id])
+        $this->withToken($token)
+            ->postJson('/api/wishlist', ['product_id' => (int) $product->id])
             ->assertCreated();
 
-        $this->postJson('/api/wishlist', ['product_id' => $product->id])
+        $this->withToken($token)
+            ->postJson('/api/wishlist', ['product_id' => (int) $product->id])
             ->assertOk();
 
-        $this->getJson('/api/wishlist')
+        $this->withToken($token)
+            ->getJson('/api/wishlist')
             ->assertOk()
             ->assertJsonCount(1);
 
-        $this->deleteJson("/api/wishlist/{$product->id}")
+        $this->withToken($token)
+            ->deleteJson("/api/wishlist/{$product->id}")
             ->assertOk();
 
-        $this->getJson('/api/wishlist')
+        $this->withToken($token)
+            ->getJson('/api/wishlist')
             ->assertOk()
             ->assertJsonCount(0);
     }

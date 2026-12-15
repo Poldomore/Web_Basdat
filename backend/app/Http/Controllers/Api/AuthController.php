@@ -3,10 +3,11 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
-use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 class AuthController extends Controller
@@ -14,24 +15,45 @@ class AuthController extends Controller
     public function register(Request $request): JsonResponse
     {
         $validated = $request->validate([
-            'username' => ['required', 'string', 'min:3', 'max:50', 'alpha_dash', 'unique:users,username'],
+            'username' => ['required', 'string', 'min:3', 'max:50', 'alpha_dash'],
             'name' => ['nullable', 'string', 'max:255'],
-            'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email'],
+            'email' => ['required', 'string', 'email', 'max:255'],
             'password' => ['required', 'string', 'min:6', 'confirmed'],
         ]);
 
-        $user = User::create([
-            'username' => $validated['username'],
-            'name' => $validated['name'] ?? $validated['username'],
-            'email' => $validated['email'],
-            'password' => $validated['password'],
-        ]);
+        if (DB::selectOne('SELECT id FROM users WHERE username = ? LIMIT 1', [$validated['username']])) {
+            throw ValidationException::withMessages([
+                'username' => ['The username has already been taken.'],
+            ]);
+        }
 
-        $token = $user->createToken('api-token')->plainTextToken;
+        if (DB::selectOne('SELECT id FROM users WHERE email = ? LIMIT 1', [$validated['email']])) {
+            throw ValidationException::withMessages([
+                'email' => ['The email has already been taken.'],
+            ]);
+        }
+
+        $now = now()->toDateTimeString();
+        $name = $validated['name'] ?? $validated['username'];
+        $passwordHash = Hash::make($validated['password']);
+
+        DB::insert(
+            'INSERT INTO users (username, name, email, password, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?)',
+            [$validated['username'], $name, $validated['email'], $passwordHash, $now, $now]
+        );
+        $userId = (int) DB::getPdo()->lastInsertId();
+
+        $user = DB::selectOne(
+            'SELECT id, username, name, email, email_verified_at, created_at, updated_at FROM users WHERE id = ? LIMIT 1',
+            [$userId]
+        );
+        $user->id = (int) $user->id;
+
+        $plainToken = $this->issueToken($userId);
 
         return response()->json([
             'user' => $user,
-            'token' => $token,
+            'token' => $plainToken,
         ], 201);
     }
 
@@ -42,26 +64,37 @@ class AuthController extends Controller
             'password' => ['required', 'string'],
         ]);
 
-        $loginField = filter_var($validated['login'], FILTER_VALIDATE_EMAIL) ? 'email' : 'username';
-        $user = User::where($loginField, $validated['login'])->first();
+        $column = filter_var($validated['login'], FILTER_VALIDATE_EMAIL) ? 'email' : 'username';
 
-        if (! $user || ! Hash::check($validated['password'], $user->password)) {
+        $userRow = DB::selectOne(
+            "SELECT id, username, name, email, email_verified_at, password, created_at, updated_at
+             FROM users WHERE {$column} = ? LIMIT 1",
+            [$validated['login']]
+        );
+
+        if (! $userRow || ! Hash::check($validated['password'], $userRow->password)) {
             throw ValidationException::withMessages([
                 'login' => ['Invalid credentials.'],
             ]);
         }
 
-        $token = $user->createToken('api-token')->plainTextToken;
+        $plainToken = $this->issueToken((int) $userRow->id);
+
+        unset($userRow->password);
+        $userRow->id = (int) $userRow->id;
 
         return response()->json([
-            'user' => $user,
-            'token' => $token,
+            'user' => $userRow,
+            'token' => $plainToken,
         ]);
     }
 
     public function logout(Request $request): JsonResponse
     {
-        $request->user()->currentAccessToken()?->delete();
+        $tokenId = $request->attributes->get('auth_token_id');
+        if ($tokenId) {
+            DB::delete('DELETE FROM api_tokens WHERE id = ?', [(int) $tokenId]);
+        }
 
         return response()->json([
             'message' => 'Logged out successfully.',
@@ -70,6 +103,23 @@ class AuthController extends Controller
 
     public function me(Request $request): JsonResponse
     {
-        return response()->json($request->user());
+        $user = $request->attributes->get('auth_user');
+        $user->id = (int) $user->id;
+
+        return response()->json($user);
+    }
+
+    private function issueToken(int $userId): string
+    {
+        $plainToken = Str::random(64);
+        $tokenHash = hash('sha256', $plainToken);
+        $now = now()->toDateTimeString();
+
+        DB::insert(
+            'INSERT INTO api_tokens (user_id, name, token_hash, created_at, updated_at) VALUES (?, ?, ?, ?, ?)',
+            [$userId, 'api-token', $tokenHash, $now, $now]
+        );
+
+        return $plainToken;
     }
 }

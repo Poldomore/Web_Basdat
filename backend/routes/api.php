@@ -22,26 +22,30 @@ Route::post('/login', [AuthController::class, 'login']);
 Route::get('/brands', [CatalogController::class, 'brands']);
 Route::get('/categories', [CatalogController::class, 'categories']);
 Route::get('/products', [CatalogController::class, 'products']);
-Route::get('/products/{product}', [CatalogController::class, 'show']);
+Route::get('/products/{id}', [CatalogController::class, 'show'])->whereNumber('id');
 
-Route::middleware('auth:sanctum')->group(function () {
+Route::middleware('auth.token')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout']);
     Route::get('/me', [AuthController::class, 'me']);
 
     Route::get('/cart', [CartController::class, 'index']);
     Route::post('/cart', [CartController::class, 'store']);
-    Route::patch('/cart/{cartItem}', [CartController::class, 'update']);
-    Route::delete('/cart/{cartItem}', [CartController::class, 'destroy']);
+    Route::patch('/cart/{id}', [CartController::class, 'update'])->whereNumber('id');
+    Route::delete('/cart/{id}', [CartController::class, 'destroy'])->whereNumber('id');
     Route::delete('/cart', [CartController::class, 'clear']);
 
     Route::get('/wishlist', [WishlistController::class, 'index']);
     Route::post('/wishlist', [WishlistController::class, 'store']);
-    Route::delete('/wishlist/{product}', [WishlistController::class, 'destroy']);
+    Route::delete('/wishlist/{productId}', [WishlistController::class, 'destroy'])->whereNumber('productId');
 
-    Route::apiResource('addresses', AddressController::class);
+    Route::get('/addresses', [AddressController::class, 'index']);
+    Route::post('/addresses', [AddressController::class, 'store']);
+    Route::get('/addresses/{id}', [AddressController::class, 'show'])->whereNumber('id');
+    Route::match(['put', 'patch'], '/addresses/{id}', [AddressController::class, 'update'])->whereNumber('id');
+    Route::delete('/addresses/{id}', [AddressController::class, 'destroy'])->whereNumber('id');
 
     Route::get('/orders', [OrderController::class, 'index']);
-    Route::get('/orders/{order}', [OrderController::class, 'show']);
     Route::post('/orders', [OrderController::class, 'store']);
-    Route::patch('/orders/{order}/cancel', [OrderController::class, 'cancel']);
+    Route::get('/orders/{id}', [OrderController::class, 'show'])->whereNumber('id');
+    Route::patch('/orders/{id}/cancel', [OrderController::class, 'cancel'])->whereNumber('id');
 });

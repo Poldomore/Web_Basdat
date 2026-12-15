@@ -1,6 +1,10 @@
-# Last Surprise API (Laravel 12 + MySQL)
+# Last Surprise API (Laravel 12 + MySQL Raw SQL)
 
-Backend REST API untuk aplikasi toko sneakers **Last Surprise** (`Web_Basdat`), dibuat menggunakan **Laravel 12**, **Laravel Sanctum** (token authentication), dan **MySQL / MariaDB** (XAMPP).
+Backend REST API untuk aplikasi toko sneakers **Last Surprise** (`Web_Basdat`), dibuat menggunakan **Laravel 12** dan **100% Raw SQL (tanpa ORM / Eloquent)** langsung ke **MySQL / MariaDB** (XAMPP).
+
+- **DDL Skema SQL Murni**: [`database/sql/schema.sql`](database/sql/schema.sql) (dieksekusi oleh migrasi via `DB::unprepared`)
+- **Query API & Seeder**: seluruh query memakai `DB::select`, `DB::selectOne`, `DB::insert`, `DB::update`, `DB::delete`, dan `DB::transaction` dengan *prepared statement* (`?` parameter binding)
+- **Autentikasi Token**: middleware [`RawTokenAuth.php`](app/Http/Middleware/RawTokenAuth.php) dengan tabel `api_tokens` (SHA-256 hash)
 
 ## Prasyarat
 
@@ -29,6 +33,7 @@ Seeder otomatis membuat akun berikut beserta 1 alamat default dan 3 item keranja
 
 ```mermaid
 erDiagram
+    users ||--o{ api_tokens : "has tokens"
     users ||--o{ addresses : "has many"
     users ||--o{ cart_items : "has many"
     users ||--o{ wishlists : "has many"
@@ -46,6 +51,13 @@ erDiagram
         string name
         string email UK
         string password
+    }
+    api_tokens {
+        bigint id PK
+        bigint user_id FK
+        string name
+        char token_hash UK
+        timestamp last_used_at
     }
     brands {
         bigint id PK
