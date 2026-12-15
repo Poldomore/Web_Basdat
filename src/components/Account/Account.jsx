@@ -1,17 +1,23 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import Icon from '../Icon'
+import { apiCancelOrder, fetchOrders, loginUser, registerUser, setToken } from '../../api/client'
 import './Account.css'
 
-const fields = [
+const signupFields = [
   { name: 'username', label: 'Username', placeholder: 'Choose a username', type: 'text', autoComplete: 'username', icon: 'M20 21H4v-2a8 8 0 0 1 16 0z M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0z' },
   { name: 'email', label: 'Email', placeholder: 'Enter your email', type: 'email', autoComplete: 'email', icon: 'M3 5h18v14H3z M3 5l9 8 9-8' },
   { name: 'password', label: 'Password', placeholder: 'Enter your password', type: 'password' },
   { name: 'confirmation', label: 'Confirm Password', placeholder: 'Re-enter your password', type: 'password' },
 ]
+
+const loginFields = [
+  { name: 'login', label: 'Email or Username', placeholder: 'demo or demo@lastsurprise.test', type: 'text', autoComplete: 'username', icon: 'M20 21H4v-2a8 8 0 0 1 16 0z M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0z' },
+  { name: 'password', label: 'Password', placeholder: 'Enter your password', type: 'password', autoComplete: 'current-password' },
+]
+
 const lock = 'M5 10h14v11H5z M8 10V7a4 4 0 0 1 8 0v3 M12 14v3'
 const eye = 'M2 12s4-6 10-6 10 6 10 6-4 6-10 6-10-6-10-6z M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0z'
 const eyeOff = 'm3 3 18 18 M10 6.2a12 12 0 0 1 2-.2c6 0 10 6 10 6a16 16 0 0 1-3.1 3.3 M6.2 6.9A17 17 0 0 0 2 12s4 6 10 6a11 11 0 0 0 5-1.2'
-const previewMessage = 'Account services are unavailable in this preview.'
 const passwordError = 'Passwords must match.'
 
 function ProviderIcon({ provider }) {
@@ -33,15 +39,21 @@ function ProviderIcon({ provider }) {
   )
 }
 
-export default function Account({ onClose }) {
+export default function Account({ onClose, user = null, onAuthSuccess, onLogout }) {
   const dialog = useRef(null)
   const heading = useRef(null)
   const fieldId = useId()
   const [signup, setSignup] = useState(false)
   const [visible, setVisible] = useState({})
   const [message, setMessage] = useState('')
-  const title = signup ? 'Sign Up' : 'Log In'
+  const [submitting, setSubmitting] = useState(false)
+  const [orders, setOrders] = useState([])
+  const [ordersLoading, setOrdersLoading] = useState(() => Boolean(user))
+  const [cancellingId, setCancellingId] = useState(null)
+
+  const title = user ? `Hi, ${user.username}` : (signup ? 'Sign Up' : 'Log In')
   const passwordsMismatch = message === passwordError
+  const activeFields = signup ? signupFields : loginFields
 
   useEffect(() => {
     const modal = dialog.current
@@ -51,8 +63,27 @@ export default function Account({ onClose }) {
 
   useEffect(() => {
     dialog.current.scrollTop = 0
-    heading.current.focus({ preventScroll: true })
-  }, [signup])
+    heading.current?.focus({ preventScroll: true })
+  }, [signup, user])
+
+  useEffect(() => {
+    if (!user) return undefined
+    let cancelled = false
+    fetchOrders()
+      .then((rows) => {
+        if (!cancelled) {
+          setOrders(Array.isArray(rows) ? rows : [])
+          setOrdersLoading(false)
+        }
+      })
+      .catch((err) => {
+        if (!cancelled) {
+          setMessage(err.message)
+          setOrdersLoading(false)
+        }
+      })
+    return () => { cancelled = true }
+  }, [user])
 
   function dismiss() {
     dialog.current.close()
@@ -65,29 +96,69 @@ export default function Account({ onClose }) {
     setMessage('')
   }
 
-  function submit(event) {
+  async function submit(event) {
     event.preventDefault()
     const form = event.currentTarget
     const values = new FormData(form)
+
     if (signup && values.get('password') !== values.get('confirmation')) {
       setMessage(passwordError)
       form.elements.confirmation.focus()
       return
     }
-    form.reset()
-    setVisible({})
-    setMessage(previewMessage)
+
+    setSubmitting(true)
+    setMessage('')
+
+    try {
+      const res = signup
+        ? await registerUser({
+          username: String(values.get('username') || '').trim(),
+          email: String(values.get('email') || '').trim(),
+          password: String(values.get('password') || ''),
+          password_confirmation: String(values.get('confirmation') || ''),
+        })
+        : await loginUser({
+          login: String(values.get('login') || '').trim(),
+          password: String(values.get('password') || ''),
+        })
+
+      setToken(res.token)
+      form.reset()
+      setVisible({})
+      onAuthSuccess?.(res.user)
+    } catch (err) {
+      setMessage(err.message || 'Unable to authenticate.')
+    } finally {
+      setSubmitting(false)
+    }
+  }
+
+  async function cancelOrder(orderId) {
+    setCancellingId(orderId)
+    setMessage('')
+    try {
+      const updated = await apiCancelOrder(orderId)
+      setOrders((current) => current.map((o) => (o.id === orderId ? updated : o)))
+    } catch (err) {
+      setMessage(err.message || 'Unable to cancel order.')
+    } finally {
+      setCancellingId(null)
+    }
   }
 
   return (
     <dialog ref={dialog} className="account" aria-labelledby="account-title" aria-describedby="account-intro"
       onCancel={(event) => { event.preventDefault(); dismiss() }}
       onClick={(event) => { if (event.target === event.currentTarget) dismiss() }}>
-      <div className={`account-scene${signup ? ' account-scene-signup' : ''}`}>
+      <div className={`account-scene${signup && !user ? ' account-scene-signup' : ''}`}>
         <div className="account-art" aria-hidden="true">
           <img className="account-poster" src="/assets/account-poster.webp" alt="" decoding="async" />
           <img className="account-logo" src="/assets/logo.webp?v=f1834fc5f6" alt="" width="480" height="160" />
-          <p className="account-art-title"><span>{signup ? 'JOIN THE' : 'WELCOME'}</span><span>{signup ? 'CREW!' : 'BACK!'}</span></p>
+          <p className="account-art-title">
+            <span>{user ? 'MY' : (signup ? 'JOIN THE' : 'WELCOME')}</span>
+            <span>{user ? 'GARAGE' : (signup ? 'CREW!' : 'BACK!')}</span>
+          </p>
         </div>
 
         <button className="account-close" type="button" aria-label="Close account" onClick={dismiss}>
@@ -96,63 +167,113 @@ export default function Account({ onClose }) {
 
         <div className="account-panel">
           <h2 id="account-title" ref={heading} tabIndex={-1}>{title}</h2>
-          <p id="account-intro" className="account-subtitle">
-            {signup ? 'Create an account to start shopping.' : 'Access your account to continue shopping.'}
-          </p>
+          {user ? (
+            <>
+              <p id="account-intro" className="account-subtitle">{user.email}</p>
 
-          <form key={title} onSubmit={submit} onInput={() => { if (passwordsMismatch) setMessage('') }}>
-            {(signup ? fields : fields.slice(1, 3)).map(({ name, label, type, icon, placeholder, autoComplete }) => {
-              const id = `${fieldId}-${name}`
-              const invalid = passwordsMismatch && name === 'confirmation'
-              return (
-                <div className="account-control" key={name}>
-                  <label htmlFor={id}>{label}</label>
-                  <div className="account-field">
-                    <Icon d={icon || lock} />
-                    <input id={id} name={name} required placeholder={placeholder}
-                      aria-invalid={invalid || undefined} aria-describedby={invalid ? 'account-password-error' : undefined}
-                      type={visible[name] ? 'text' : type}
-                      autoComplete={autoComplete || (signup ? 'new-password' : 'current-password')} />
-                    {type === 'password' && (
-                      <button className="account-toggle" type="button"
-                        aria-label={`${visible[name] ? 'Hide' : 'Show'} ${label.toLowerCase()}`}
-                        onClick={() => setVisible((current) => ({ ...current, [name]: !current[name] }))}>
-                        <Icon d={visible[name] ? eye : eyeOff} />
-                      </button>
-                    )}
-                  </div>
-                  {invalid && <p id="account-password-error" className="account-message account-field-error" role="alert">{passwordError}</p>}
-                </div>
-              )
-            })}
+              <div className="account-orders-section">
+                <h3 className="account-orders-title">Order History</h3>
+                {ordersLoading ? (
+                  <p className="account-orders-empty">Loading orders...</p>
+                ) : orders.length === 0 ? (
+                  <p className="account-orders-empty">No orders yet. Add sneakers to your cart to place an order.</p>
+                ) : (
+                  <ul className="account-orders">
+                    {orders.map((order) => {
+                      const itemCount = Array.isArray(order.items)
+                        ? order.items.reduce((sum, item) => sum + item.quantity, 0)
+                        : 0
+                      const dateLabel = order.created_at ? new Date(order.created_at).toLocaleDateString() : ''
+                      return (
+                        <li key={order.id} className="account-order-row">
+                          <div className="account-order-info">
+                            <strong>{order.order_number}</strong>
+                            <small>{dateLabel} · {itemCount} {itemCount === 1 ? 'item' : 'items'}</small>
+                          </div>
+                          <div className="account-order-meta">
+                            <span className={`account-status status-${order.status}`}>{order.status}</span>
+                            <strong>${Number(order.total).toFixed(2)}</strong>
+                            {order.status === 'pending' && (
+                              <button type="button" className="account-text-button account-cancel-btn"
+                                disabled={cancellingId === order.id}
+                                onClick={() => cancelOrder(order.id)}>
+                                {cancellingId === order.id ? 'Cancelling...' : 'Cancel'}
+                              </button>
+                            )}
+                          </div>
+                        </li>
+                      )
+                    })}
+                  </ul>
+                )}
+              </div>
 
-            {!signup && (
-              <button className="account-forgot account-text-button" type="button"
-                onClick={() => setMessage('Password reset is unavailable in this preview.')}>Forgot password?</button>
-            )}
-            <button className="account-submit" type="submit">
-              {title} <span aria-hidden="true">→</span>
-            </button>
-          </form>
+              {message && <p className="account-message" role="status">{message}</p>}
 
-          <p className="account-message" role="status">{passwordsMismatch ? '' : message}</p>
-
-          <div className="account-social-label">or continue with</div>
-          <div className="account-social">
-            {['Apple', 'Google'].map((provider) => (
-              <button key={provider} type="button" onClick={() => setMessage(`${provider} sign-in is unavailable in this preview.`)}>
-                <ProviderIcon provider={provider} /> {provider}
+              <button type="button" className="account-submit account-logout" onClick={() => { setOrders([]); onLogout?.(); dismiss() }}>
+                Log Out <span aria-hidden="true">→</span>
               </button>
-            ))}
-          </div>
+            </>
+          ) : (
+            <>
+              <p id="account-intro" className="account-subtitle">
+                {signup ? 'Create an account to start shopping.' : 'Access your account to continue shopping.'}
+              </p>
 
-          <p className="account-switch">
-            {signup ? 'Already have an account?' : 'Don’t have an account?'}{' '}
-            <button className="account-text-button" type="button" onClick={switchMode}>
-              {signup ? 'Log In' : 'Sign Up'}
-            </button>
-          </p>
+              <form key={title} onSubmit={submit} onInput={() => { if (passwordsMismatch || message) setMessage('') }}>
+                {activeFields.map(({ name, label, type, icon, placeholder, autoComplete }) => {
+                  const id = `${fieldId}-${name}`
+                  const invalid = passwordsMismatch && name === 'confirmation'
+                  return (
+                    <div className="account-control" key={name}>
+                      <label htmlFor={id}>{label}</label>
+                      <div className="account-field">
+                        <Icon d={icon || lock} />
+                        <input id={id} name={name} required placeholder={placeholder}
+                          aria-invalid={invalid || undefined} aria-describedby={invalid ? 'account-password-error' : undefined}
+                          type={visible[name] ? 'text' : type}
+                          autoComplete={autoComplete || (signup ? 'new-password' : 'current-password')} />
+                        {type === 'password' && (
+                          <button className="account-toggle" type="button"
+                            aria-label={`${visible[name] ? 'Hide' : 'Show'} ${label.toLowerCase()}`}
+                            onClick={() => setVisible((current) => ({ ...current, [name]: !current[name] }))}>
+                            <Icon d={visible[name] ? eye : eyeOff} />
+                          </button>
+                        )}
+                      </div>
+                      {invalid && <p id="account-password-error" className="account-message account-field-error" role="alert">{passwordError}</p>}
+                    </div>
+                  )
+                })}
 
+                {!signup && (
+                  <p className="account-demo-note">Demo account: <b>demo</b> / <b>password</b></p>
+                )}
+
+                <button className="account-submit" type="submit" disabled={submitting}>
+                  {submitting ? 'Please wait...' : title} <span aria-hidden="true">→</span>
+                </button>
+              </form>
+
+              <p className="account-message" role="status">{passwordsMismatch ? '' : message}</p>
+
+              <div className="account-social-label">or continue with</div>
+              <div className="account-social">
+                {['Apple', 'Google'].map((provider) => (
+                  <button key={provider} type="button" onClick={() => setMessage(`${provider} sign-in is unavailable in this preview.`)}>
+                    <ProviderIcon provider={provider} /> {provider}
+                  </button>
+                ))}
+              </div>
+
+              <p className="account-switch">
+                {signup ? 'Already have an account?' : 'Don’t have an account?'}{' '}
+                <button className="account-text-button" type="button" onClick={switchMode}>
+                  {signup ? 'Log In' : 'Sign Up'}
+                </button>
+              </p>
+            </>
+          )}
         </div>
       </div>
     </dialog>

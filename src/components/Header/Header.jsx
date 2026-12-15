@@ -3,7 +3,7 @@ import { navLinks } from '../../data/store'
 import { viewHref } from '../../navigation'
 import './Header.css'
 
-export default function Header({ active = 'Home', onNavigate, onAccount, onCart, onSearch, cartCount = 0, wishCount = 0 }) {
+export default function Header({ active = 'Home', user = null, onNavigate, onAccount, onCart, onSearch, cartCount = 0, wishCount = 0 }) {
   return (
     <>
       <div className="topbar">&nbsp; Free shipping on all orders over $100 &nbsp;|&nbsp; Easy 30-day returns</div>
@@ -22,7 +22,13 @@ export default function Header({ active = 'Home', onNavigate, onAccount, onCart,
             {wishCount > 0 && <span className="badge" key={wishCount}>{wishCount}</span>}
           </a>
           <button type="button" aria-label="Cart" aria-haspopup="dialog" className="cart" onClick={onCart}><Icon><path d="M3 4h2l2.5 11h10L20 8H7" /><circle cx="9" cy="19" r="1.5" /><circle cx="17" cy="19" r="1.5" /></Icon>{cartCount > 0 && <span className="badge">{cartCount}</span>}</button>
-          <button type="button" aria-label="Account" aria-haspopup="dialog" onClick={onAccount}><Icon><circle cx="12" cy="8" r="3.5" /><path d="M5 20a7 7 0 0114 0" /></Icon></button>
+          <button type="button" className="account-btn"
+            aria-label={user ? `Account (${user.username})` : 'Account'}
+            title={user ? `Logged in as ${user.username}` : 'Log In / Sign Up'}
+            aria-haspopup="dialog" onClick={onAccount}>
+            <Icon><circle cx="12" cy="8" r="3.5" /><path d="M5 20a7 7 0 0114 0" /></Icon>
+            {user && <span className="badge" aria-hidden="true">✓</span>}
+          </button>
         </div>
       </header>
     </>

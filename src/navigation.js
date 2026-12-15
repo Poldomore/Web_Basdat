@@ -5,8 +5,6 @@ function productSlug({ brand, model }) {
   return `${brand}-${model}`.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
 }
 
-const productsBySlug = new Map(shopProducts.map((product) => [productSlug(product), product]))
-
 export function collectionHref(tab = 'Shop') {
   return `${viewHref(tab)}#shop-collection`
 }
@@ -20,9 +18,10 @@ export function productHref(product, tab) {
   return `/?${context}product=${productSlug(product)}`
 }
 
-export function readRoute() {
+export function readRoute(products = shopProducts) {
   const query = new URLSearchParams(window.location.search)
-  const product = productsBySlug.get(query.get('product'))
+  const slug = query.get('product')
+  const product = slug ? products.find((item) => productSlug(item) === slug) : undefined
   const requestedTab = [...navLinks, 'Favorites', 'Checkout'].find((name) => name.toLowerCase() === query.get('view')) ?? 'Home'
   const tab = product && !(isAudienceCollection(requestedTab) && belongsToCollection(product, requestedTab)) ? 'Shop' : requestedTab
   return { product, tab, hash: window.location.hash, scrollY: window.history.state?.storefrontScroll }

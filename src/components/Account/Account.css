@@ -339,3 +339,95 @@ body:has(.account[open]) { overflow: hidden; }
   .account-social-label { margin: 23px 0 16px; }
   .account-switch { margin-top: 15px; }
 }
+
+.account-demo-note {
+  margin: -4px 0 0;
+  color: #545050;
+  font-size: .85rem;
+}
+
+.account-submit:disabled {
+  opacity: .65;
+  cursor: wait;
+}
+
+.account-orders-section {
+  margin-bottom: 18px;
+}
+
+.account-orders-title {
+  margin: 0 0 10px;
+  font-size: 1rem;
+  font-weight: 800;
+}
+
+.account-orders-empty {
+  margin: 0;
+  color: #545050;
+  font-size: .925rem;
+}
+
+.account-orders {
+  display: grid;
+  gap: 10px;
+  max-height: 240px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow: auto;
+}
+
+.account-order-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 1px solid #d7d2cf;
+  border-radius: 10px;
+  background: #fff;
+}
+
+.account-order-info,
+.account-order-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.account-order-info small {
+  color: #545050;
+  font-size: .8rem;
+}
+
+.account-order-meta {
+  align-items: flex-end;
+}
+
+.account-status {
+  padding: 2px 8px;
+  border-radius: 99px;
+  background: #ece8e5;
+  font-size: .75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.account-status.status-pending {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.account-status.status-cancelled {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.account button.account-cancel-btn {
+  min-height: 28px;
+  font-size: .82rem;
+}
+
+.account button.account-logout {
+  width: 100%;
+}

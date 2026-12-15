@@ -86,9 +86,6 @@ function ShopBanner({ banner, hidden }) {
 const AUDIENCES = ['Men', 'Women', 'Kids', 'Unisex']
 const BRANDS_SHOWN = 5
 const PRICE_STEP = 10
-const allBrands = [...new Set(shopProducts.map((p) => p.brand))]
-  .sort((a, b) => shopProducts.filter((p) => p.brand === b).length - shopProducts.filter((p) => p.brand === a).length || a.localeCompare(b))
-const priceCeil = Math.ceil(Math.max(...shopProducts.map((p) => p.price)) / 50) * 50
 
 function toggleIn(list, value) {
   return list.includes(value) ? list.filter((v) => v !== value) : [...list, value]
@@ -114,9 +111,13 @@ function Check({ label, checked, onChange, count }) {
   )
 }
 
-export default function Shop({ tab, hidden, onNavigate, liked, onWish }) {
+export default function Shop({ tab, hidden, products = shopProducts, onNavigate, liked, onWish }) {
   const title = collectionTitles[tab]
   const banner = title ? banners[tab] : banners.all
+  const allBrands = useMemo(() => [...new Set(products.map((p) => p.brand))]
+    .sort((a, b) => products.filter((p) => p.brand === b).length - products.filter((p) => p.brand === a).length || a.localeCompare(b)),
+  [products])
+  const priceCeil = useMemo(() => (products.length ? Math.ceil(Math.max(...products.map((p) => p.price)) / 50) * 50 : 250), [products])
   const [sort, setSort] = useState('featured')
   const [page, setPage] = useState(1)
   const [audiences, setAudiences] = useState([])
@@ -126,8 +127,8 @@ export default function Shop({ tab, hidden, onNavigate, liked, onWish }) {
   const [filtersOpen, setFiltersOpen] = useState(false)
 
   const base = useMemo(
-    () => (title ? shopProducts.filter((product) => belongsToCollection(product, tab)) : shopProducts),
-    [tab, title],
+    () => (title ? products.filter((product) => belongsToCollection(product, tab)) : products),
+    [products, tab, title],
   )
 
   const sorted = useMemo(() => {

@@ -25,7 +25,7 @@ const perks = [
 
 const comma = (n) => n.toFixed(1).replace('.', ',')
 
-export default function ProductPage({ product: p, tab, onNavigate, onAddToCart, liked, onWish }) {
+export default function ProductPage({ product: p, products = shopProducts, tab, onNavigate, onAddToCart, liked, onWish }) {
   const [size, setSize] = useState(null)
   const [added, setAdded] = useState(false)
   const [ri, setRi] = useState(0)
@@ -44,11 +44,11 @@ export default function ProductPage({ product: p, tab, onNavigate, onAddToCart, 
   const audience = isAudienceCollection(tab) ? tab : p.audience
   const sizes = sizesByAudience[audience] ?? sizesByAudience.Men
   const hasReviews = p.reviews > 0
-  const others = useMemo(() => shopProducts.filter((candidate) =>
+  const others = useMemo(() => products.filter((candidate) =>
     candidate.model !== p.model && (isAudienceCollection(audience)
       ? belongsToCollection(candidate, audience)
       : candidate.audience !== 'Kids')
-  ), [audience, p.model])
+  ), [audience, p.model, products])
   const cards = Array.from({ length: Math.min(4, others.length) }, (_, i) => others[(start + i) % others.length])
   const bars = useMemo(() => {
     if (!p.reviews) return []

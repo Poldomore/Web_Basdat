@@ -12,14 +12,14 @@ function matches(product, terms) {
   return terms.every((term) => text.includes(term))
 }
 
-export default function Search({ onClose, onNavigate }) {
+export default function Search({ products = shopProducts, onClose, onNavigate }) {
   const dialog = useRef(null)
   const input = useRef(null)
   const [query, setQuery] = useState('')
   const terms = useMemo(() => query.trim().toLowerCase().split(/\s+/).filter(Boolean), [query])
   const results = useMemo(
-    () => (terms.length ? shopProducts.filter((p) => matches(p, terms)).slice(0, MAX_RESULTS) : []),
-    [terms],
+    () => (terms.length ? products.filter((p) => matches(p, terms)).slice(0, MAX_RESULTS) : []),
+    [products, terms],
   )
 
   useEffect(() => {

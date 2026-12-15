@@ -38,7 +38,7 @@ function CartLine({ item, selected, onToggle, onQuantity, onRemove }) {
   )
 }
 
-export default function Cart({ items, onChange, onClose, onCheckout }) {
+export default function Cart({ items, onUpdateQty, onRemove, onClose, onCheckout }) {
   const dialog = useRef(null)
   const heading = useRef(null)
   const [excluded, setExcluded] = useState([])
@@ -71,14 +71,12 @@ export default function Cart({ items, onChange, onClose, onCheckout }) {
   }
 
   function changeQuantity(key, change) {
-    onChange((current) => current.map((item) => cartItemKey(item) === key
-      ? { ...item, quantity: Math.max(1, item.quantity + change) }
-      : item))
+    onUpdateQty(key, change)
     setCheckoutMessage('')
   }
 
   function remove(keys) {
-    onChange((current) => current.filter((item) => !keys.includes(cartItemKey(item))))
+    onRemove(keys)
     setExcluded((current) => current.filter((key) => !keys.includes(key)))
     setCheckoutMessage('')
   }

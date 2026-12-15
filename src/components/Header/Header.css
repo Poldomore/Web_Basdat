@@ -7,7 +7,8 @@
 .icons{display:flex;gap:28px;margin-left:0;justify-self:end}
 .icons button,.icons .wish{background:none;border:0;cursor:pointer;position:relative;padding:0;display:grid;place-items:center}
 .icons svg{width:26px;height:26px;fill:none;stroke:#111;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-.wish .badge,.cart .badge{position:absolute;top:-7px;right:-8px;background:#e31e24;color:#fff;font-size:10px;min-width:16px;height:16px;border-radius:99px;display:grid;place-items:center;font-weight:700}
+.wish .badge,.cart .badge,.account-btn .badge{position:absolute;top:-7px;right:-8px;background:#e31e24;color:#fff;font-size:10px;min-width:16px;height:16px;border-radius:99px;display:grid;place-items:center;font-weight:700}
+.account-btn .badge{background:#16a34a}
 @media(max-width:1000px) {
   :root { --store-nav-clearance: 138px; }
   .nav { grid-template-columns: minmax(0, 1fr) auto; gap: 0; padding: 7px clamp(12px, 3vw, 32px) 0; }

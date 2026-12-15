@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { apiCreateAddress, apiCreateOrder, apiUpdateAddress, fetchAddresses } from '../../api/client'
 import { cartItemKey } from '../../data/cart'
 import { viewHref } from '../../navigation'
 import './Checkout.css'
@@ -19,6 +20,7 @@ const steps = ['Cart', 'Checkout', 'Payment', 'Confirmation']
 const orderNumber = () => `LS-${Date.now().toString().slice(-6)}`
 const addressKey = 'last-surprise-address-v1'
 const defaultAddress = {
+  id: null,
   name: 'Demo Customer',
   phone: '+62 000-0000-0000',
   street: 'Sample Street 01',
@@ -28,7 +30,9 @@ const defaultAddress = {
 function loadAddress() {
   try {
     const saved = JSON.parse(localStorage.getItem(addressKey))
-    if (saved && Object.keys(defaultAddress).every((k) => typeof saved[k] === 'string')) return saved
+    if (saved && ['name', 'phone', 'street', 'city'].every((k) => typeof saved[k] === 'string')) {
+      return { id: null, ...saved }
+    }
   } catch {
     // fall back to the sample address
   }
@@ -90,12 +94,35 @@ function PayBadges({ id }) {
   return null
 }
 
-export default function Checkout({ hidden, items, onChange, onNavigate, onPlaced }) {
+export default function Checkout({ hidden, user = null, items, onUpdateQty, onRemove, onOpenAccount, onNavigate, onPlaced }) {
   const [address, setAddress] = useState(loadAddress)
   const [editing, setEditing] = useState(false)
   const [shipping, setShipping] = useState('regular')
   const [payment, setPayment] = useState('card')
   const [placed, setPlaced] = useState(null)
+  const [submitting, setSubmitting] = useState(false)
+  const [errorMessage, setErrorMessage] = useState('')
+
+  useEffect(() => {
+    if (!user) return undefined
+
+    let cancelled = false
+    fetchAddresses()
+      .then((rows) => {
+        if (cancelled || !Array.isArray(rows) || rows.length === 0) return
+        const primary = rows.find((row) => row.is_default) || rows[0]
+        setAddress({
+          id: primary.id,
+          name: primary.recipient_name,
+          phone: primary.phone,
+          street: primary.street,
+          city: primary.city,
+        })
+      })
+      .catch(() => {})
+
+    return () => { cancelled = true }
+  }, [user])
 
   const ship = shippingOptions.find((o) => o.id === shipping)
   const count = items.reduce((t, i) => t + i.quantity, 0)
@@ -103,27 +130,110 @@ export default function Checkout({ hidden, items, onChange, onNavigate, onPlaced
   const total = items.length ? subtotal + ship.cents : 0
 
   function changeQty(key, delta) {
-    onChange((current) => current.map((item) => cartItemKey(item) === key
-      ? { ...item, quantity: Math.max(1, item.quantity + delta) }
-      : item))
+    onUpdateQty(key, delta)
+    setErrorMessage('')
   }
 
   function remove(key) {
-    onChange((current) => current.filter((item) => cartItemKey(item) !== key))
+    onRemove([key])
+    setErrorMessage('')
   }
 
-  function saveAddress(event) {
+  async function saveAddress(event) {
     event.preventDefault()
-    const next = Object.fromEntries(Object.keys(defaultAddress).map((k) => [k, new FormData(event.currentTarget).get(k).trim()]))
+    const formData = new FormData(event.currentTarget)
+    const next = {
+      id: address.id,
+      name: String(formData.get('name') || '').trim(),
+      phone: String(formData.get('phone') || '').trim(),
+      street: String(formData.get('street') || '').trim(),
+      city: String(formData.get('city') || '').trim(),
+    }
+
+    setErrorMessage('')
+
+    if (user) {
+      try {
+        const payload = {
+          recipient_name: next.name,
+          phone: next.phone,
+          street: next.street,
+          city: next.city,
+          is_default: true,
+        }
+        const saved = next.id
+          ? await apiUpdateAddress(next.id, payload)
+          : await apiCreateAddress(payload)
+        setAddress({
+          id: saved.id,
+          name: saved.recipient_name,
+          phone: saved.phone,
+          street: saved.street,
+          city: saved.city,
+        })
+        setEditing(false)
+      } catch (err) {
+        setErrorMessage(err.message || 'Unable to save address.')
+      }
+      return
+    }
+
     setAddress(next)
     setEditing(false)
-    try { localStorage.setItem(addressKey, JSON.stringify(next)) } catch { /* in-memory only */ }
+    try {
+      localStorage.setItem(addressKey, JSON.stringify({
+        name: next.name,
+        phone: next.phone,
+        street: next.street,
+        city: next.city,
+      }))
+    } catch { /* in-memory only */ }
   }
 
-  function proceed() {
-    setPlaced({ number: orderNumber(), total, count, payment, ship })
-    onPlaced(items)
-    window.scrollTo({ top: 0, behavior: 'smooth' })
+  async function proceed() {
+    if (!user) {
+      setErrorMessage('Please log in to place an order.')
+      onOpenAccount?.()
+      return
+    }
+
+    setSubmitting(true)
+    setErrorMessage('')
+
+    try {
+      let addressId = address.id
+      if (!addressId) {
+        const createdAddress = await apiCreateAddress({
+          recipient_name: address.name,
+          phone: address.phone,
+          street: address.street,
+          city: address.city,
+          is_default: true,
+        })
+        addressId = createdAddress.id
+        setAddress((prev) => ({ ...prev, id: addressId }))
+      }
+
+      const order = await apiCreateOrder({
+        address_id: addressId,
+        shipping_method: shipping,
+        payment_method: payment,
+      })
+
+      setPlaced({
+        number: order.order_number || orderNumber(),
+        total: Math.round(Number(order.total) * 100),
+        count,
+        payment,
+        ship,
+      })
+      onPlaced(items, true)
+      window.scrollTo({ top: 0, behavior: 'smooth' })
+    } catch (err) {
+      setErrorMessage(err.message || 'Unable to place order.')
+    } finally {
+      setSubmitting(false)
+    }
   }
 
   return (
@@ -144,7 +254,7 @@ export default function Checkout({ hidden, items, onChange, onNavigate, onPlaced
               <div><dt>Payment</dt><dd>{paymentOptions.find((o) => o.id === placed.payment).name}</dd></div>
               <div><dt>Shipping</dt><dd>{placed.ship.name} · {placed.ship.eta.replace('Est. ', '')}</dd></div>
             </dl>
-            <p className="co-note">Demo store: no real payment was taken.</p>
+            <p className="co-note">Order saved to your account in MySQL.</p>
             <a className="co-cta" href={viewHref('Shop')} onClick={onNavigate}>Continue Shopping →</a>
           </section>
         ) : (
@@ -246,10 +356,18 @@ export default function Checkout({ hidden, items, onChange, onNavigate, onPlaced
                 <div className="co-total"><dt>Total</dt><dd key={total}>{money(total)}</dd></div>
               </dl>
 
-              <button type="button" className="co-pay" disabled={!items.length || editing} onClick={proceed}>
-                {svg(icons.lock)}<span>Proceed to Payment</span><span aria-hidden="true" className="co-pay-arrow">›</span>
+              {errorMessage && <p className="co-error" role="alert">{errorMessage}</p>}
+
+              <button type="button" className="co-pay" disabled={!items.length || editing || submitting} onClick={proceed}>
+                {svg(icons.lock)}<span>{submitting ? 'Placing order...' : 'Proceed to Payment'}</span><span aria-hidden="true" className="co-pay-arrow">›</span>
               </button>
               {editing && <p className="co-hint">Save your address to continue.</p>}
+              {!user && items.length > 0 && (
+                <p className="co-hint">
+                  Log in required to save orders.{' '}
+                  <button type="button" className="co-link" onClick={onOpenAccount}>Log in now</button>
+                </p>
+              )}
             </aside>
           </>
         )}

@@ -1,0 +1,186 @@
+@baseUrl = http://127.0.0.1:8000/api
+# Ganti dengan token dari response Login / Register (atau gunakan REST Client variable reference)
+@token = PASTE_TOKEN_HERE
+
+### 1. Health Check
+GET {{baseUrl}}
+Accept: application/json
+
+### 2. List Brands
+GET {{baseUrl}}/brands
+Accept: application/json
+
+### 3. List Categories
+GET {{baseUrl}}/categories
+Accept: application/json
+
+### 4. List Products (dengan filter & pagination)
+GET {{baseUrl}}/products?audience=Men&sort=price_asc&per_page=12
+Accept: application/json
+
+### 5. Search Products
+GET {{baseUrl}}/products?search=Jordan&min_price=100&max_price=200
+Accept: application/json
+
+### 6. Product Detail
+GET {{baseUrl}}/products/1
+Accept: application/json
+
+### 7. Register User Baru
+POST {{baseUrl}}/register
+Accept: application/json
+Content-Type: application/json
+
+{
+  "username": "mahasiswa1",
+  "email": "mahasiswa1@example.com",
+  "password": "password123",
+  "password_confirmation": "password123"
+}
+
+### 8. Login (Akun Demo)
+# @name loginDemo
+POST {{baseUrl}}/login
+Accept: application/json
+Content-Type: application/json
+
+{
+  "login": "demo",
+  "password": "password"
+}
+
+###
+@authToken = {{loginDemo.response.body.token}}
+
+### 9. Profil User Saat Ini
+GET {{baseUrl}}/me
+Accept: application/json
+Authorization: Bearer {{authToken}}
+
+### 10. Lihat Cart
+GET {{baseUrl}}/cart
+Accept: application/json
+Authorization: Bearer {{authToken}}
+
+### 11. Tambah Item ke Cart
+POST {{baseUrl}}/cart
+Accept: application/json
+Content-Type: application/json
+Authorization: Bearer {{authToken}}
+
+{
+  "product_id": 1,
+  "size": "42",
+  "quantity": 1
+}
+
+### 12. Update Quantity Item Cart (ganti ID sesuai cart item)
+PATCH {{baseUrl}}/cart/1
+Accept: application/json
+Content-Type: application/json
+Authorization: Bearer {{authToken}}
+
+{
+  "quantity": 2
+}
+
+### 13. Hapus Satu Item Cart
+DELETE {{baseUrl}}/cart/1
+Accept: application/json
+Authorization: Bearer {{authToken}}
+
+### 14. Kosongkan Cart
+DELETE {{baseUrl}}/cart
+Accept: application/json
+Authorization: Bearer {{authToken}}
+
+### 15. Lihat Wishlist
+GET {{baseUrl}}/wishlist
+Accept: application/json
+Authorization: Bearer {{authToken}}
+
+### 16. Tambah ke Wishlist
+POST {{baseUrl}}/wishlist
+Accept: application/json
+Content-Type: application/json
+Authorization: Bearer {{authToken}}
+
+{
+  "product_id": 1
+}
+
+### 17. Hapus dari Wishlist (berdasarkan product_id)
+DELETE {{baseUrl}}/wishlist/1
+Accept: application/json
+Authorization: Bearer {{authToken}}
+
+### 18. Lihat Daftar Alamat
+GET {{baseUrl}}/addresses
+Accept: application/json
+Authorization: Bearer {{authToken}}
+
+### 19. Tambah Alamat Baru
+POST {{baseUrl}}/addresses
+Accept: application/json
+Content-Type: application/json
+Authorization: Bearer {{authToken}}
+
+{
+  "recipient_name": "Budi Santoso",
+  "phone": "+62 812-3456-7890",
+  "street": "Jl. Merdeka No. 10",
+  "city": "Bandung",
+  "is_default": true
+}
+
+### 20. Detail Alamat
+GET {{baseUrl}}/addresses/1
+Accept: application/json
+Authorization: Bearer {{authToken}}
+
+### 21. Update Alamat
+PATCH {{baseUrl}}/addresses/1
+Accept: application/json
+Content-Type: application/json
+Authorization: Bearer {{authToken}}
+
+{
+  "city": "Jakarta Selatan"
+}
+
+### 22. Hapus Alamat
+DELETE {{baseUrl}}/addresses/2
+Accept: application/json
+Authorization: Bearer {{authToken}}
+
+### 23. Checkout / Buat Order
+POST {{baseUrl}}/orders
+Accept: application/json
+Content-Type: application/json
+Authorization: Bearer {{authToken}}
+
+{
+  "address_id": 1,
+  "shipping_method": "express",
+  "payment_method": "card"
+}
+
+### 24. Riwayat Order
+GET {{baseUrl}}/orders
+Accept: application/json
+Authorization: Bearer {{authToken}}
+
+### 25. Detail Order
+GET {{baseUrl}}/orders/1
+Accept: application/json
+Authorization: Bearer {{authToken}}
+
+### 26. Batalkan Order (hanya status pending)
+PATCH {{baseUrl}}/orders/1/cancel
+Accept: application/json
+Authorization: Bearer {{authToken}}
+
+### 27. Logout
+POST {{baseUrl}}/logout
+Accept: application/json
+Authorization: Bearer {{authToken}}
