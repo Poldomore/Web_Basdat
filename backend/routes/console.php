@@ -36,7 +36,7 @@ Artisan::command('db:create', function () {
         );
 
         $pdo->exec("CREATE DATABASE IF NOT EXISTS `{$safeDatabase}` CHARACTER SET {$charset} COLLATE {$collation}");
-        $this->info("Database MySQL '{$database}' siap digunakan.");
+        $this->info("Database MySQL '{$database}' siap digunakan."); // sintaks mysql untuk create database di php
 
         return 0;
     } catch (Throwable $e) {
